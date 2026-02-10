@@ -1,0 +1,408 @@
+{
+    "rooms": [
+        {
+            "id": "entrance",
+            "name": "玄関",
+            "description": "塾の入口。ここから脱出する必要がある。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "interactables": [
+                {
+                    "id": "entrance_door",
+                    "name": "玄関ドア",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_entrance_code",
+                    "description": "暗証番号付きのドア。4桁のコードが必要。"
+                },
+                {
+                    "id": "poster_weekday",
+                    "name": "曜日ポスター",
+                    "type": "hint",
+                    "description": "「今月の目標：全員合格！」月火水木金の下に数字が書いてある。",
+                    "hints": [
+                        "3 1 4 1 5"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "corridor",
+            "name": "廊下",
+            "description": "塾のメイン廊下。各部屋へのアクセスポイント。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "entrance",
+                "classroom_a",
+                "classroom_b",
+                "classroom_c",
+                "staff_room",
+                "toilet",
+                "library"
+            ],
+            "interactables": [
+                {
+                    "id": "clock_a",
+                    "name": "時計A",
+                    "type": "hint",
+                    "description": "3:15で止まっている時計。",
+                    "hints": [
+                        "私が指す方向に第一の鍵"
+                    ]
+                },
+                {
+                    "id": "clock_b",
+                    "name": "時計B",
+                    "type": "hint",
+                    "description": "9:45で止まっている時計。",
+                    "hints": [
+                        "私の長針と短針の作る角度の半分を見よ"
+                    ]
+                },
+                {
+                    "id": "clock_c",
+                    "name": "時計C",
+                    "type": "hint",
+                    "description": "6:30で止まっている時計。",
+                    "hints": [
+                        "私の時間を足せ"
+                    ]
+                },
+                {
+                    "id": "vending_machine",
+                    "name": "自販機",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_vending_machine",
+                    "description": "商品ボタンの一部が光っている自販機。"
+                }
+            ]
+        },
+        {
+            "id": "classroom_a",
+            "name": "教室A",
+            "description": "普通の教室。黒板に何か書いてある。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "npcs": [
+                "ono"
+            ],
+            "interactables": [
+                {
+                    "id": "blackboard",
+                    "name": "黒板",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_blackboard",
+                    "description": "黒板に不思議な文章が書いてある。"
+                },
+                {
+                    "id": "desk_drawer_a",
+                    "name": "机の引き出し",
+                    "type": "container",
+                    "requiresKey": false,
+                    "containsItem": "item_math_note",
+                    "containsItemName": "数学のメモ"
+                }
+            ]
+        },
+        {
+            "id": "classroom_b",
+            "name": "教室B",
+            "description": "渡辺先生の担当教室。数学の問題が出題される。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "npcs": [
+                "watanabe"
+            ],
+            "interactables": [
+                {
+                    "id": "math_poster",
+                    "name": "数学ポスター",
+                    "type": "hint",
+                    "description": "数字のパズルが書かれたポスター。",
+                    "hints": [
+                        "12人の先生",
+                        "理系 > 文系",
+                        "男 = 女×2"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "classroom_c",
+            "name": "教室C",
+            "description": "廣瀬先生の教室。おしゃれな雰囲気。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "npcs": [
+                "hirose"
+            ],
+            "interactables": [
+                {
+                    "id": "fashion_magazine",
+                    "name": "ファッション雑誌",
+                    "type": "hint",
+                    "description": "廣瀬先生の私物らしい雑誌。",
+                    "hints": [
+                        "パーマのスタイリング方法が載っている"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "staff_room",
+            "name": "職員室",
+            "description": "先生たちの職員室。複数の先生がいる。",
+            "isLocked": true,
+            "unlockFlag": "item_key_staff_room",
+            "adjacentRooms": [
+                "corridor",
+                "principal_office"
+            ],
+            "npcs": [
+                "kono",
+                "ogami",
+                "okabayashi"
+            ],
+            "interactables": [
+                {
+                    "id": "calendar",
+                    "name": "カレンダー",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_calendar",
+                    "description": "赤丸がついた日があるカレンダー。"
+                },
+                {
+                    "id": "teacher_desk",
+                    "name": "先生の机",
+                    "type": "container",
+                    "requiresKey": true,
+                    "keyItemId": "item_desk_key",
+                    "containsItem": "item_homework",
+                    "containsItemName": "宿題プリント"
+                }
+            ]
+        },
+        {
+            "id": "principal_office",
+            "name": "校長室",
+            "description": "塩澤校長の部屋。重要な情報がありそう。",
+            "isLocked": true,
+            "unlockFlag": "staff_room_cleared",
+            "adjacentRooms": [
+                "staff_room"
+            ],
+            "npcs": [
+                "shiozawa"
+            ],
+            "interactables": [
+                {
+                    "id": "sundial",
+                    "name": "日時計",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_shadow_clock",
+                    "description": "不思議な日時計。影が何かを示している。"
+                },
+                {
+                    "id": "principal_safe",
+                    "name": "金庫",
+                    "type": "container",
+                    "requiresKey": true,
+                    "keyItemId": "item_principal_key",
+                    "containsItem": "item_time_slow",
+                    "containsItemName": "時の砂時計"
+                }
+            ]
+        },
+        {
+            "id": "toilet",
+            "name": "トイレ",
+            "description": "塾のトイレ。鏡がある。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "interactables": [
+                {
+                    "id": "mirror",
+                    "name": "鏡",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_mirror_message",
+                    "description": "鏡に油性ペンで何か書いてある。"
+                }
+            ]
+        },
+        {
+            "id": "library",
+            "name": "図書室",
+            "description": "たくさんの本がある図書室。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor",
+                "secret_room"
+            ],
+            "npcs": [
+                "charmaine",
+                "sato"
+            ],
+            "interactables": [
+                {
+                    "id": "bookshelf",
+                    "name": "本棚",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_book_cipher",
+                    "description": "「脱出のヒント」という本がある。"
+                },
+                {
+                    "id": "bookshelf_marked",
+                    "name": "印のある本棚",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_secret_room",
+                    "description": "本の背表紙に印がついている。"
+                }
+            ]
+        },
+        {
+            "id": "secret_room",
+            "name": "秘密の部屋",
+            "description": "栗原先生が教えてくれた隠し部屋。",
+            "isLocked": true,
+            "unlockFlag": "puzzle_completed_puzzle_secret_room",
+            "adjacentRooms": [
+                "library"
+            ],
+            "npcs": [
+                "kurihara"
+            ],
+            "interactables": [
+                {
+                    "id": "disney_shelf",
+                    "name": "ディズニーグッズ棚",
+                    "type": "container",
+                    "requiresKey": false,
+                    "containsItem": "item_disney_pin",
+                    "containsItemName": "ディズニーピンバッジ"
+                },
+                {
+                    "id": "final_hint_book",
+                    "name": "最終ヒントの本",
+                    "type": "hint",
+                    "description": "脱出に必要な最後の情報が書かれている。",
+                    "hints": [
+                        "全ての謎の答えを足すと..."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "music_room",
+            "name": "音楽室",
+            "description": "ピアノがある音楽室。",
+            "isLocked": true,
+            "unlockFlag": "puzzle_completed_puzzle_blackboard",
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "interactables": [
+                {
+                    "id": "piano",
+                    "name": "ピアノ",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_piano_keys",
+                    "description": "ピアノの上にメモが置いてある。"
+                }
+            ]
+        },
+        {
+            "id": "science_lab",
+            "name": "理科室",
+            "description": "溝畑先生の担当。化学の実験器具がある。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "interactables": [
+                {
+                    "id": "periodic_table",
+                    "name": "周期表",
+                    "type": "hint",
+                    "description": "壁に貼られた元素周期表。",
+                    "hints": [
+                        "H=1, He=2, Li=3, Be=4, B=5, C=6, N=7, O=8..."
+                    ]
+                },
+                {
+                    "id": "chemistry_puzzle",
+                    "name": "化学パズル",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_chemistry_formula",
+                    "description": "化学式を解く問題が書いてある。"
+                }
+            ]
+        },
+        {
+            "id": "art_room",
+            "name": "美術室",
+            "description": "栗原先生がよくいる美術室。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "corridor"
+            ],
+            "npcs": [
+                "kurihara"
+            ],
+            "interactables": [
+                {
+                    "id": "palette",
+                    "name": "パレット",
+                    "type": "puzzle",
+                    "puzzleId": "puzzle_color_sequence",
+                    "description": "7色の絵の具が並んだパレット。"
+                }
+            ]
+        },
+        {
+            "id": "reception",
+            "name": "受付",
+            "description": "塾の受付。大神先生が忙しそうにしている。",
+            "isLocked": false,
+            "adjacentRooms": [
+                "entrance"
+            ],
+            "npcs": [
+                "ogami"
+            ],
+            "interactables": [
+                {
+                    "id": "reception_documents",
+                    "name": "書類の山",
+                    "type": "hint",
+                    "description": "整理が必要な書類の山。手伝うと何かもらえるかも。",
+                    "hints": [
+                        "大神先生を手伝うとお礼がもらえそう"
+                    ]
+                }
+            ]
+        }
+    ],
+    "map_layout": {
+        "description": "塾のマップレイアウト",
+        "layout": [
+            "                [音楽室] [理科室] [美術室]",
+            "                    |        |        |",
+            "[受付]--[玄関]--[  廊  下  ]--[図書室]--[秘密部屋]",
+            "                    |",
+            "           [教室A] [教室B] [教室C]",
+            "                    |",
+            "                [トイレ]",
+            "                    |",
+            "              [職員室]--[校長室]"
+        ]
+    }
+}

@@ -1,0 +1,124 @@
+{
+    "dialogues": {
+        "mizohata": {
+            "default": {
+                "lines": [
+                    {
+                        "text": "やあ、困っていることがあったらいつでも声をかけてね。",
+                        "expression": "Happy"
+                    }
+                ]
+            },
+            "hint_available": {
+                "lines": [
+                    {
+                        "text": "少し苦戦しているようだね。ヒントを出そうか？",
+                        "expression": "Worried"
+                    },
+                    {
+                        "text": "大丈夫、答えは言わないよ。考え方のヒントだけね。",
+                        "expression": "Happy"
+                    }
+                ]
+            }
+        },
+        "hirose": {
+            "hair_worry": {
+                "lines": [
+                    {
+                        "text": "あ、あの…僕のパーマ、変じゃないですか…？",
+                        "expression": "Worried"
+                    },
+                    {
+                        "text": "",
+                        "choices": [
+                            {
+                                "text": "似合ってますよ！",
+                                "effect": {
+                                    "favorability": 20
+                                }
+                            },
+                            {
+                                "text": "えっと…",
+                                "effect": {
+                                    "favorability": 0
+                                }
+                            },
+                            {
+                                "text": "正直微妙かも…",
+                                "effect": {
+                                    "favorability": -10
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        "shiozawa": {
+            "fast_talk": {
+                "lines": [
+                    {
+                        "text": "やあ君その問題についてはだな実はこの塾にはある秘密があってそれを解くには時間について考える必要があるのだがそもそも時間とは何かというと古代ギリシャの哲学者たちは...",
+                        "expression": "Excited",
+                        "speed": 0.005
+                    },
+                    {
+                        "text": "（早すぎて何を言っているか分からない…！）",
+                        "expression": "Normal"
+                    }
+                ]
+            },
+            "slow_talk": {
+                "lines": [
+                    {
+                        "text": "おお、時間がゆっくり流れておるな。",
+                        "expression": "Surprised"
+                    },
+                    {
+                        "text": "こうして話せるのも久しぶりじゃ。何か聞きたいことはあるかね？",
+                        "expression": "Happy"
+                    }
+                ]
+            }
+        },
+        "ura": {
+            "appearance": {
+                "lines": [
+                    {
+                        "text": "おーい！！大丈夫か！？",
+                        "expression": "Excited"
+                    },
+                    {
+                        "text": "時間がないのは分かってる！でも焦らないで！！",
+                        "expression": "Excited"
+                    },
+                    {
+                        "text": "俺が最後のヒントを出すから、絶対諦めるなよ！！",
+                        "expression": "Excited"
+                    }
+                ]
+            },
+            "final_hint": {
+                "lines": [
+                    {
+                        "text": "よし！最後のヒントだ！",
+                        "expression": "Excited"
+                    },
+                    {
+                        "text": "今まで集めた情報を全部使うんだ！特に重要なキーワードに注目して！",
+                        "expression": "Excited"
+                    },
+                    {
+                        "text": "順番が大事だぞ！最初から見直してみて！",
+                        "expression": "Excited"
+                    },
+                    {
+                        "text": "君なら絶対できる！！信じてる！！",
+                        "expression": "Excited"
+                    }
+                ]
+            }
+        }
+    }
+}

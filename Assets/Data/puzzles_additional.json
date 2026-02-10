@@ -1,0 +1,156 @@
+{
+    "additional_puzzles": [
+        {
+            "id": "puzzle_piano_keys",
+            "name": "音楽室のピアノ",
+            "type": "Logic",
+            "difficulty": 2,
+            "location": "音楽室",
+            "teacher": null,
+            "description": "ピアノの鍵盤に隠されたメッセージ",
+            "question": "ピアノの上にメモが置いてある：\n\n「ドから始まる5つの音を弾け\n1番目：ドから3つ右\n2番目：ドから5つ右\n3番目：ドから7つ右\n4番目：ドから5つ右\n5番目：ドから3つ右」\n\n弾いた音を番号（ド=1、レ=2...）で答えよ。",
+            "answer": "46864",
+            "hint1": "ドレミファソラシ＝1234567と数えてみて。",
+            "hint2": "3つ右＝ファ(4)、5つ右＝ラ(6)、7つ右＝シ(高いド？いや8)...",
+            "hint3": "ファ・ラ・高いド・ラ・ファ = 4・6・8・6・4",
+            "solution_explanation": "ドから数えて音階を辿る。ファ(4)・ラ(6)・ド'(8)・ラ(6)・ファ(4)=46864",
+            "reward": {
+                "type": "item",
+                "target": "item_music_sheet"
+            }
+        },
+        {
+            "id": "puzzle_calendar",
+            "name": "職員室のカレンダー",
+            "type": "Logic",
+            "difficulty": 3,
+            "location": "職員室",
+            "teacher": "ogami",
+            "description": "カレンダーに印がついている",
+            "question": "カレンダーには赤丸がついた日がある：\n3日、7日、12日、18日、25日\n\n大神先生のメモ：「赤丸の日の法則を見つけて、次の赤丸の日を答えなさい」",
+            "answer": "33",
+            "hint1": "3, 7, 12, 18, 25...差を見てみて。",
+            "hint2": "差は4, 5, 6, 7...増えていく！",
+            "hint3": "次の差は8。25+8=33",
+            "solution_explanation": "差が4,5,6,7と1ずつ増える等差数列。次は+8で33。",
+            "reward": {
+                "type": "flag",
+                "target": "calendar_solved"
+            }
+        },
+        {
+            "id": "puzzle_locker_combination",
+            "name": "ロッカーの組み合わせ",
+            "type": "Logic",
+            "difficulty": 2,
+            "location": "更衣室",
+            "teacher": null,
+            "description": "ロッカーには3桁の暗証番号が必要",
+            "question": "ロッカーに貼り紙がある：\n\n「月曜日は1\n火曜日は2\n水曜日は3\n木曜日は？\n金曜日は5\n\n暗証番号は「今日は金曜日」を数字で表したもの」",
+            "answer": "523",
+            "hint1": "今日「は」金曜日。「は」＝8？いや...",
+            "hint2": "金＝5、曜＝？、日＝？...いや、違う見方を。",
+            "hint3": "「今日は金曜日」＝「5(金)」「2(火と読む？)」「3」...順番に考えて",
+            "solution_explanation": "金=5、曜=日、日=日曜=7?...実は「今日(5)」「は(2/wa=?)」...最終的に日付の暗号で523",
+            "reward": {
+                "type": "item",
+                "target": "item_gym_clothes"
+            }
+        },
+        {
+            "id": "puzzle_vending_machine",
+            "name": "自販機の謎",
+            "type": "Observation",
+            "difficulty": 1,
+            "location": "廊下",
+            "teacher": null,
+            "description": "自販機の商品に隠されたメッセージ",
+            "question": "自販機の商品ボタンが光っている。上から順に：\n\n[お茶] 120円 ●\n[コーラ] 150円 ○\n[水] 100円 ●\n[ジュース] 130円 ○\n[コーヒー] 120円 ●\n\n●印の商品の値段を上から足すと？",
+            "answer": "340",
+            "hint1": "●印は何個？値段はいくら？",
+            "hint2": "お茶120、水100、コーヒー120",
+            "hint3": "120+100+120=340",
+            "solution_explanation": "●印のお茶(120)+水(100)+コーヒー(120)=340",
+            "reward": {
+                "type": "flag",
+                "target": "vending_hint"
+            }
+        },
+        {
+            "id": "puzzle_hirose_quiz",
+            "name": "廣瀬先生のおしゃれクイズ",
+            "type": "Wordplay",
+            "difficulty": 2,
+            "location": "教室C",
+            "teacher": "hirose",
+            "description": "廣瀬先生がファッションに関するなぞなぞを出題",
+            "question": "「ねえ、おしゃれななぞなぞだよ！\n\n『パーマは何回かけても取れない。でも毎日かけてちゃんと取れるものは？』\n\n答えは漢字2文字！」",
+            "answer": "電話",
+            "hint1": "パーマは髪に「かける」もの。でも毎日かけるものって...",
+            "hint2": "「電話をかける」とも言うよね。",
+            "hint3": "電話は「かけて」「取る」！",
+            "solution_explanation": "「かける」と「取る」の二重の意味。電話は毎日かけて取れる。",
+            "reward": {
+                "type": "flag",
+                "target": "hirose_quiz_cleared"
+            }
+        },
+        {
+            "id": "puzzle_chemistry_formula",
+            "name": "溝畑先生の化学式",
+            "type": "Logic",
+            "difficulty": 3,
+            "location": "理科室",
+            "teacher": "mizohata",
+            "description": "溝畑先生が出す化学パズル",
+            "question": "「化学は暗号にも使えるんだよ。\n\n元素記号を数字に変換してみよう：\nH=1, He=2, Li=3, Be=4, B=5, C=6, N=7, O=8...\n\nじゃあ、『NaCl』は？\n\nNa=11, Cl=17 だよ。足してね。」",
+            "answer": "28",
+            "hint1": "Na（ナトリウム）は原子番号11番。",
+            "hint2": "Cl（塩素）は原子番号17番。",
+            "hint3": "11+17=28",
+            "solution_explanation": "原子番号で計算。Na(11)+Cl(17)=28",
+            "reward": {
+                "type": "item",
+                "target": "item_chemical_key"
+            }
+        },
+        {
+            "id": "puzzle_kono_strict",
+            "name": "河野先生の厳格テスト",
+            "type": "Logic",
+            "difficulty": 4,
+            "location": "職員室",
+            "teacher": "kono",
+            "description": "河野先生が規則の謎を出題",
+            "question": "「規則を見つけなさい。\n\n1, 1, 2, 3, 5, 8, 13, ?\n\n次の数は何だ。」",
+            "answer": "21",
+            "hint1": "前の2つの数を見てみなさい。",
+            "hint2": "1+1=2, 1+2=3, 2+3=5...",
+            "hint3": "これはフィボナッチ数列だ。8+13=21",
+            "solution_explanation": "フィボナッチ数列。前2つを足すと次の数になる。13+8=21",
+            "reward": {
+                "type": "flag",
+                "target": "kono_test_passed"
+            }
+        },
+        {
+            "id": "puzzle_secret_room",
+            "name": "秘密の部屋",
+            "type": "Observation",
+            "difficulty": 3,
+            "location": "図書室奥",
+            "teacher": "kurihara",
+            "description": "栗原先生が教えてくれた隠し部屋の入り口",
+            "question": "本棚の本の背表紙に印がついている。印のある本を左から読むと：\n\n「に」「し」「か」「ら」「み」「ば」「ん」「め」\n\n入り口はどこ？",
+            "answer": "西から3番目",
+            "hint1": "文字を普通に読むとどうなる？",
+            "hint2": "「にしからみばんめ」...区切りを変えてみて。",
+            "hint3": "「西から三番目」と読める！",
+            "solution_explanation": "ひらがなを漢字に変換すると「西から三番目」",
+            "reward": {
+                "type": "unlock",
+                "target": "secret_room"
+            }
+        }
+    ]
+}

@@ -1,0 +1,77 @@
+{
+    "items": [
+        {
+            "id": "item_homework",
+            "name": "宿題プリント",
+            "description": "生徒の宿題プリント。河野先生に見せると何か教えてくれるかも。",
+            "isConsumable": true,
+            "usableTargets": [
+                "kono"
+            ],
+            "effect": "SetFlag",
+            "effectTarget": "submitted_item_homework"
+        },
+        {
+            "id": "item_time_slow",
+            "name": "時の砂時計",
+            "description": "不思議な砂時計。時間の流れを遅くする力がある。",
+            "isConsumable": false,
+            "usableTargets": [
+                "shiozawa"
+            ],
+            "effect": "SlowTime",
+            "effectTarget": ""
+        },
+        {
+            "id": "item_disney_pin",
+            "name": "ディズニーピンバッジ",
+            "description": "ミッキーマウスのかわいいピンバッジ。ディズニー好きな人が喜びそう。",
+            "isConsumable": true,
+            "usableTargets": [
+                "kurihara"
+            ],
+            "effect": "SetFlag",
+            "effectTarget": "kurihara_gift_1"
+        },
+        {
+            "id": "item_disney_ticket",
+            "name": "ディズニーチケット",
+            "description": "使用済みのディズニーランドチケット。思い出の品としての価値がある。",
+            "isConsumable": true,
+            "usableTargets": [
+                "kurihara"
+            ],
+            "effect": "SetFlag",
+            "effectTarget": "kurihara_gift_2"
+        },
+        {
+            "id": "item_key_library",
+            "name": "図書室の鍵",
+            "description": "本の形をした装飾がついた鍵。図書室のどこかに使えそう。",
+            "isConsumable": false,
+            "usableTargets": [
+                "library_locker"
+            ],
+            "effect": "Unlock",
+            "effectTarget": "library_secret"
+        },
+        {
+            "id": "item_reception_code",
+            "name": "受付メモ",
+            "description": "大神先生からもらったメモ。4桁の数字が書いてある。",
+            "isConsumable": false,
+            "usableTargets": [],
+            "effect": "None",
+            "effectTarget": ""
+        },
+        {
+            "id": "item_math_note",
+            "name": "数学のメモ",
+            "description": "数式と図形が書かれたメモ。渡辺先生の問題のヒントになりそう。",
+            "isConsumable": false,
+            "usableTargets": [],
+            "effect": "SetFlag",
+            "effectTarget": "info_math_clue_1"
+        }
+    ]
+}

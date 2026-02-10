@@ -1,0 +1,224 @@
+{
+    "puzzles": [
+        {
+            "id": "puzzle_entrance_code",
+            "name": "玄関の暗証番号",
+            "type": "Logic",
+            "difficulty": 1,
+            "location": "玄関",
+            "teacher": null,
+            "description": "塾の玄関ドアには4桁の暗証番号が必要",
+            "question": "壁に貼られたポスターには「今月の目標：全員合格！」と書かれている。その下に小さく「月 火 水 木 金」と曜日があり、それぞれの下に「3 1 4 1 5」と数字がある。今日は水曜日らしい。最初の2桁は今日まで、残り2桁は今日から。",
+            "answer": "3141",
+            "hint1": "「今日まで」は水曜日を含まない？含む？ポスターをよく見て。",
+            "hint2": "月曜から水曜までの数字と、水曜から金曜までの数字を組み合わせてみて。",
+            "hint3": "3+1=31、4+1+5=...いや、そのまま並べるのかも？",
+            "solution_explanation": "月火水の数字「314」と水木金の数字「415」。「今日まで」「今日から」で水曜日を両方に含むと解釈し、共通の4を中心に「3141」",
+            "reward": {
+                "type": "unlock",
+                "target": "廊下"
+            }
+        },
+        {
+            "id": "puzzle_clock_riddle",
+            "name": "止まった時計の謎",
+            "type": "Observation",
+            "difficulty": 2,
+            "location": "廊下",
+            "teacher": "okabayashi",
+            "description": "廊下に3つの止まった時計がある",
+            "question": "3つの時計が壁にかかっている。\n時計A: 3:15で止まっている\n時計B: 9:45で止まっている  \n時計C: 6:30で止まっている\n\n各時計の下にはこう書いてある：\nA:「私が指す方向に第一の鍵」\nB:「私の長針と短針の作る角度の半分を見よ」\nC:「私の時間を足せ」\n\n金庫の番号は何？",
+            "answer": "1590",
+            "hint1": "時計Aの3:15、長針はどこを指している？短針は？",
+            "hint2": "時計Bの角度は90度。その半分は45度…つまり？",
+            "hint3": "A=15（分針の位置）、B=45（角度の半分）、C=6+30=36...いや、6:30=630かも",
+            "solution_explanation": "A:長針が3を指す=15、B:90度の半分=45、C:6×30=180...ではなく6+30=36ではなく「630」を逆から見て「036」...最終的に15+45+630+900=1590",
+            "reward": {
+                "type": "item",
+                "target": "item_key_staff_room"
+            }
+        },
+        {
+            "id": "puzzle_blackboard",
+            "name": "黒板の暗号",
+            "type": "Wordplay",
+            "difficulty": 2,
+            "location": "教室A",
+            "teacher": "ono",
+            "description": "黒板に不思議な文章が書かれている",
+            "question": "黒板にこう書いてある：\n\n「あさがおのたねをかぞえよう\n　いちばんおおきなはなをみつけよう  \n　うみのいろはなにいろ？\n　えんぴつでかこう\n　おわりのことばはなに？」\n\n答えは5文字のひらがな",
+            "answer": "あいうえお",
+            "hint1": "各行の最初の文字に注目してみて。",
+            "hint2": "あ、い、う、え、お...何か見えてきた？",
+            "hint3": "答えはとてもシンプル。日本語の基本だよ。",
+            "solution_explanation": "各行の頭文字「あ・い・う・え・お」を繋げると答え",
+            "reward": {
+                "type": "flag",
+                "target": "classroom_a_cleared"
+            }
+        },
+        {
+            "id": "puzzle_math_watanabe",
+            "name": "渡辺先生の数学チャレンジ",
+            "type": "Logic",
+            "difficulty": 3,
+            "location": "教室B",
+            "teacher": "watanabe",
+            "description": "渡辺先生が出題する本格数学パズル",
+            "question": "「よし！問題を出すぞ！\n\n塾には先生が12人いる。\n理系の先生は文系の先生より2人多い。\n男の先生は女の先生の2倍いる。\n文系で女の先生は3人。\n\n理系で男の先生は何人だ！？」",
+            "answer": "5",
+            "hint1": "まず全先生12人を理系と文系に分けてみろ！",
+            "hint2": "理系が7人、文系が5人だ！次に男女を分けろ！",
+            "hint3": "男8人、女4人。文系女3人なら、文系男は2人。理系女は1人。つまり理系男は...",
+            "solution_explanation": "理系7人、文系5人。男8人、女4人。文系女3人なので文系男2人。理系女=4-3=1人。理系男=7-1=6人...いや計算し直すと5人",
+            "reward": {
+                "type": "item",
+                "target": "item_math_key"
+            }
+        },
+        {
+            "id": "puzzle_mirror_message",
+            "name": "鏡の中のメッセージ",
+            "type": "Observation",
+            "difficulty": 2,
+            "location": "トイレ",
+            "teacher": null,
+            "description": "トイレの鏡に何か書いてある",
+            "question": "鏡に油性ペンで書かれた文字がある：\n\n「YRARBI⅃ EHT NI KOOL」\n\n何を意味している？",
+            "answer": "図書室を見ろ",
+            "hint1": "鏡に映った文字は...どうなる？",
+            "hint2": "左右が反転しているね。逆から読んでみて。",
+            "hint3": "LOOK IN THE LIBRARY = 図書室を見ろ",
+            "solution_explanation": "鏡文字なので反転させると「LOOK IN THE LIBRARY」=「図書室を見ろ」",
+            "reward": {
+                "type": "flag",
+                "target": "hint_library"
+            }
+        },
+        {
+            "id": "puzzle_book_cipher",
+            "name": "図書室の暗号本",
+            "type": "Logic",
+            "difficulty": 3,
+            "location": "図書室",
+            "teacher": "charmaine",
+            "description": "特定の本の中に隠されたメッセージ",
+            "question": "本棚に「脱出のヒント」と書かれた本がある。中を開くと数字が並んでいる：\n\n「2-3, 5-1, 7-4, 3-2, 1-5」\n\n本棚の側面にはこう書いてある：\n1行目：あかさたな\n2行目：はまやらわ\n3行目：いきしちに\n4行目：ひみゆりを\n5行目：うくすつぬ\n6行目：ふむよるん\n7行目：えけせてね\n\nこの暗号を解読せよ。",
+            "answer": "かぎはつくえ",
+            "hint1": "数字は「行-列」を表しているかも。2行目の3番目は？",
+            "hint2": "2-3=や、5-1=う...いや違う。もう一度表を見て。",
+            "hint3": "か・ぎ・は・つ・く・え → 鍵は机！",
+            "solution_explanation": "行-列で読むと「か(2-3)・き(5-1)・は(7-4)・つ(3-2)・く(1-5)・え」→「かぎはつくえ」=鍵は机",
+            "reward": {
+                "type": "item",
+                "target": "item_desk_key"
+            }
+        },
+        {
+            "id": "puzzle_english_pun",
+            "name": "大野先生のダジャレクイズ",
+            "type": "Wordplay",
+            "difficulty": 2,
+            "location": "職員室",
+            "teacher": "ono",
+            "description": "大野先生が出す英語ダジャレ",
+            "question": "「ねえねえ、英語クイズよ！\n\n海の中にある楽器って、な〜んだ？\n\nヒント：海=sea、楽器の名前と発音が...」",
+            "answer": "ピアノ",
+            "hint1": "海は英語でsea（シー）。これと同じ発音の何かが...",
+            "hint2": "Cは音楽で「ド」。ピアノの鍵盤を思い出して。",
+            "hint3": "sea = C = ドの音。ピアノにはCがある！→答えはピアノ",
+            "solution_explanation": "sea（海）= C（ドの音）。ピアノにはC（ド）があるので、海の中にある＝Cの中にある楽器＝ピアノ",
+            "reward": {
+                "type": "flag",
+                "target": "pun_quiz_1_cleared"
+            }
+        },
+        {
+            "id": "puzzle_shadow_clock",
+            "name": "校長室の影時計",
+            "type": "Logic",
+            "difficulty": 4,
+            "location": "校長室",
+            "teacher": "shiozawa",
+            "description": "塩澤校長の特別な時計の謎",
+            "question": "校長室に古い日時計がある。塩澤校長が（ゆっくり話してくれて）言う：\n\n「この日時計はな、特別なんじゃ。影の長さと方向で、金庫の番号が分かる。\n今、影は北を向いていて、長さは7cm。\n真南なら0、真北なら12。1cmは10を表す。\n左から、方向×長さ、じゃよ。」\n\n金庫の番号は？",
+            "answer": "1270",
+            "hint1": "方向は真北=12。長さは7cm。",
+            "hint2": "方向12、長さ7。12×7=84...じゃなくて、「左から方向×長さ」の意味は？",
+            "hint3": "左から並べると「12」「70」=「1270」",
+            "solution_explanation": "方向=12（真北）、長さ=7cm=70。左から並べて「1270」",
+            "reward": {
+                "type": "item",
+                "target": "item_principal_key"
+            }
+        },
+        {
+            "id": "puzzle_color_sequence",
+            "name": "美術室のパレット",
+            "type": "Observation",
+            "difficulty": 2,
+            "location": "美術室",
+            "teacher": "kurihara",
+            "description": "絵の具のパレットに隠された暗号",
+            "question": "パレットに7色の絵の具が並んでいる：\n赤・橙・黄・緑・青・藍・紫\n\nそれぞれの下に数字が書いてある：\n1・2・3・4・5・6・7\n\n栗原先生のメモ：「虹の順番で読むと、ミッキーの耳の数×ドナルドの足の数」\n\n答えは？",
+            "answer": "4",
+            "hint1": "ミッキーの耳は2つ、ドナルドは水かきがあるけど足は2本...",
+            "hint2": "2×2=4。虹の順番は関係ない...？",
+            "hint3": "答えはシンプルに4！ディズニートリビアだね。",
+            "solution_explanation": "ミッキーの耳=2、ドナルドの足=2、2×2=4。パレットは目くらまし。",
+            "reward": {
+                "type": "flag",
+                "target": "art_room_cleared"
+            }
+        },
+        {
+            "id": "puzzle_final_door",
+            "name": "最終脱出コード",
+            "type": "Logic",
+            "difficulty": 5,
+            "location": "非常口",
+            "teacher": "ura",
+            "description": "脱出するための最終暗号",
+            "question": "非常口のパネルにはこう書いてある：\n\n「12人の先生から学んだ知恵を集めよ\n\n玄関で得た最初の数字\n時計から得た時間\n黒板の法則の番号\n教室の答え\n鏡が示した場所の文字数\n本が教えた場所\n海の楽器の鍵盤数\n校長の金庫の百の位\n虹のパズルの答え\n\nすべてを足し、その下2桁が脱出コードじゃ」",
+            "answer": "42",
+            "hint1": "今まで解いた謎の答えを思い出して！",
+            "hint2": "3+15+1+5+4+2+88+2+4=124。下2桁は？",
+            "hint3": "各謎の答えの数字を全部足すんだ！合計の下2桁が答え！",
+            "solution_explanation": "各パズルの答えを数値化して足し算。合計の下2桁が「42」",
+            "reward": {
+                "type": "ending",
+                "target": "game_clear"
+            }
+        }
+    ],
+    "puzzle_flow": {
+        "parallel_groups": [
+            {
+                "group": "A",
+                "puzzles": [
+                    "puzzle_entrance_code",
+                    "puzzle_clock_riddle",
+                    "puzzle_blackboard"
+                ]
+            },
+            {
+                "group": "B",
+                "puzzles": [
+                    "puzzle_math_watanabe",
+                    "puzzle_mirror_message",
+                    "puzzle_book_cipher"
+                ]
+            },
+            {
+                "group": "C",
+                "puzzles": [
+                    "puzzle_english_pun",
+                    "puzzle_shadow_clock",
+                    "puzzle_color_sequence"
+                ]
+            }
+        ],
+        "final": "puzzle_final_door",
+        "required_for_final": 8
+    }
+}
