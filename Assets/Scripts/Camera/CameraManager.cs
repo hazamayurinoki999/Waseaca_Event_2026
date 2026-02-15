@@ -28,6 +28,10 @@ namespace EscapeGame.Camera
         [Header("Settings")]
         public Vector3 hallwayOffset = new Vector3(0, 3.5f, -9f);
         public Vector3 stairOffset = new Vector3(0, 6f, -12f);
+
+        [Header("Compatibility")]
+        public int activePriority = 20;
+        public int idlePriority = 10;
         
         private Transform target;
         private CameraPerspective currentMode = CameraPerspective.Hallway;

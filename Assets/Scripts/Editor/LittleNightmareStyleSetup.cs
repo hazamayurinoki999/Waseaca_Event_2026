@@ -7,10 +7,25 @@ using EscapeGame.NPC;
 using EscapeGame.Player;
 using EscapeGame.Exploration;
 using EscapeGame.Camera;
+using UnityEngine.UI; // 追加: CanvasScaler, GraphicRaycaster用
 using System.Collections.Generic;
 
 namespace EscapeGame.Editor
 {
+// ... (中略) ...
+
+        private static void SetupCamera(GameObject player)
+        {
+            var cam = UnityEngine.Camera.main;
+            if (cam == null) return;
+            
+            cam.backgroundColor = new Color(0.01f, 0.02f, 0.01f);
+            var cm = cam.GetComponent<EscapeGame.Camera.CameraManager>(); // 明示的指定
+            if (cm == null) cm = cam.gameObject.AddComponent<EscapeGame.Camera.CameraManager>(); // 明示的指定
+            
+            cm.SetTarget(player.transform);
+        }
+// ... (以下略) ...
     /// <summary>
     /// リトルナイトメア風のシーンセットアップ (v3.32)
     /// 
@@ -419,8 +434,8 @@ namespace EscapeGame.Editor
             if (cam == null) return;
             
             cam.backgroundColor = new Color(0.01f, 0.02f, 0.01f);
-            var cm = cam.GetComponent<CameraManager>();
-            if (cm == null) cm = cam.gameObject.AddComponent<CameraManager>();
+            var cm = cam.GetComponent<EscapeGame.Camera.CameraManager>();
+            if (cm == null) cm = cam.gameObject.AddComponent<EscapeGame.Camera.CameraManager>();
             
             cm.SetTarget(player.transform);
         }
