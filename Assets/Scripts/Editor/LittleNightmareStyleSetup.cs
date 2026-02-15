@@ -166,7 +166,7 @@ namespace EscapeGame.Editor
             hood.transform.SetParent(head.transform, false);
             hood.transform.localScale = V(1.1f, 1.1f, 1.1f);
             Object.DestroyImmediate(hood.GetComponent<Collider>());
-            hood.GetComponent<Renderer>().material.color = new Color(0.2f, 0.3f, 0.1f); 
+            hood.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard")) { color = new Color(0.2f, 0.3f, 0.1f) }; 
         }
 
         private static void SetupCamera(GameObject player)
@@ -297,7 +297,7 @@ namespace EscapeGame.Editor
 
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
-            mr.material = new Material(Shader.Find("Standard")); 
+            mr.sharedMaterial = new Material(Shader.Find("Standard")); 
             var mc = go.AddComponent<MeshCollider>(); 
 
             Mesh mesh = new Mesh();
@@ -355,7 +355,7 @@ namespace EscapeGame.Editor
         private static GameObject Box(string n, Transform p, Vector3 pos, Vector3 s, Color c) {
             var o = GameObject.CreatePrimitive(PrimitiveType.Cube); o.name = n;
             o.transform.SetParent(p, false); o.transform.localPosition = pos; o.transform.localScale = s;
-            o.GetComponent<Renderer>().material = new Material(Shader.Find("Standard")) { color = c };
+            o.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard")) { color = c };
             return o;
         }
         private static void BoxV(string n, Transform p, Vector3 pos, Vector3 s, Color c) {
