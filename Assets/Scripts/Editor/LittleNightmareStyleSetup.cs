@@ -8,6 +8,7 @@ using EscapeGame.Player;
 using EscapeGame.Exploration;
 using EscapeGame.Camera;
 using UnityEngine.UI; 
+using EscapeGame.Scenes;
 using System.Collections.Generic;
 
 namespace EscapeGame.Editor
