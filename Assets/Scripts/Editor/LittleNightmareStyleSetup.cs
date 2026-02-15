@@ -42,23 +42,57 @@ namespace EscapeGame.Editor
             }
         }
 
-                        hallwayDoors.ContainsKey(id) ? hallwayDoors[id] : null, player);
-                }
-            }
+        public static void CreateScene()
+        {
+            Debug.Log("========== START SCENE SETUP v3.32 ==========");
+            try 
+            {
+                EnsureDoorPrefabHasCollider();
 
-            // ドアとポータルのリンク
-            foreach (var kvp in hallwayDoors) {
-                if (roomEntrances.ContainsKey(kvp.Key)) {
-                    var portal = kvp.Value.GetComponent<RoomPortal>();
-                    if (portal != null) {
-                        portal.targetPoint = roomEntrances[kvp.Key];
-                        portal.isEnteringRoom = true;
-                    }
-                }
-            }
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+                Debug.Log("[1/6] New Scene Created.");
 
-            EditorSceneManager.SaveScene(scene, "Assets/Scenes/MainGame.unity");
-            Debug.Log("✅ v3.32: 階段形状修正完了、教室拡張、GLB対応");
+                SetupCoreSystems();
+                Debug.Log("[2/6] Core Systems Setup.");
+
+                SetupAtmosphere(); 
+                Debug.Log("[3/6] Atmosphere Setup.");
+                
+                // プレイヤー生成
+                var player = CreatePlayer(new Vector3(-45f, 1.0f, -3f));
+                if (player == null) Debug.LogError("❌ Player creation FAILED!");
+                else Debug.Log($"[4/6] Player Created at {player.transform.position}");
+
+                // カメラ設定
+                SetupCamera(player);
+                Debug.Log("[5/6] Camera Setup Complete.");
+
+                var root = new GameObject("SideViewMap");
+                
+                // 廊下 (1F, 2F, 3F)
+                CreateHallway(root, "1F_Hallway", 0, -50, 50);
+                CreateHallway(root, "2F_Hallway", 4, -50, 50);
+                CreateHallway(root, "3F_Hallway", 8, -50, 50);
+
+                // 階段
+                BuildMeshRampStairwell(root, "Stairwell_East", 45f);
+
+                // 教室 (謎解き部屋)
+                // v3.32: 36m x 36m に拡張, 壁コリジョン追加, 黒板位置修正
+                CreateRoom(root, "Room_1-1", new Vector3(-30, 0, 10)); // Z=10 (廊下の奥)
+
+                // ゴール (校門)
+                CreateGoal(root, new Vector3(48, 1, 0));
+
+                Debug.Log("[6/6] Geometry & Props Generated.");
+                
+                EditorSceneManager.SaveScene(scene, "Assets/Scenes/MainGame.unity");
+                Debug.Log("========== SCENE SETUP COMPLETE ==========");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"❌ SCENE SETUP FATAL ERROR: {e.Message}\n{e.StackTrace}");
+            }
         }
 
         // ================================================================
