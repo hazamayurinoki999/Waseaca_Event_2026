@@ -10,19 +10,67 @@ using EscapeGame.Exploration;
 using EscapeGame.Puzzle;
 using EscapeGame.NPC;
 using EscapeGame.Player;
+using EscapeGame.Camera;
+using System.IO;
 
 namespace EscapeGame.Editor
 {
     public class SceneSetupTools
     {
-        [MenuItem("EscapeGame/Setup Default Scenes")]
-        public static void SetupScenes()
+        /// <summary>
+        /// 🎮 メインのセットアップコマンド - これを実行してください！
+        /// プレイ可能な脱出ゲームシーンを作成します（廊下+教室）
+        /// </summary>
+        // 旧バージョン - 「シーンを最新バージョンに適用」を使ってください
+        // [MenuItem("脱出ゲーム/▶️ ゲームシーンを作成（これを実行！）")]
+        public static void CreateGameScene()
         {
-            SetupTitleScene();
-            SetupMainLink();
-            SetupMainGameScene();
-            
-            EditorUtility.DisplayDialog("Setup Complete", "Title and MainGame scenes have been created in Assets/Scenes.", "OK");
+            bool result = EditorUtility.DisplayDialog(
+                "ゲームシーンを作成",
+                "廊下と教室のあるプレイ可能なシーンを作成します。\n\n" +
+                "含まれるもの:\n" +
+                "• プレイヤーキャラクター\n" +
+                "• 廊下エリア\n" +
+                "• 教室エリア\n" +
+                "• ドア（行き来できる）\n" +
+                "• NPCキャラクター\n\n" +
+                "既存のMainGame.unityは上書きされます。",
+                "作成する",
+                "キャンセル"
+            );
+
+            if (result)
+            {
+                SetupMainGameSceneImproved();
+                EditorUtility.DisplayDialog(
+                    "✅ 完了！",
+                    "ゲームシーンが作成されました！\n\n" +
+                    "再生ボタン（▶️）を押してテストしてください。\n\n" +
+                    "操作方法:\n" +
+                    "• WASD: 移動\n" +
+                    "• Shift: 走る（左右どちらでもOK）\n" +
+                    "• Space: ジャンプ",
+                    "OK"
+                );
+            }
+        }
+
+        // [MenuItem("脱出ゲーム/📋 プロジェクト情報を見る")]
+        public static void ShowProjectInfo()
+        {
+            string info = "=== 🎮 脱出ゲーム プロジェクト情報 ===\n\n";
+            info += "現在のシーン: " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + "\n\n";
+            info += "ビルド設定:\n";
+            foreach (var scene in EditorBuildSettings.scenes)
+            {
+                info += "  • " + System.IO.Path.GetFileNameWithoutExtension(scene.path) +
+                       (scene.enabled ? " ✓" : " ✗") + "\n";
+            }
+            info += "\nシーン内のオブジェクト:\n";
+            info += "  • プレイヤー: " + (GameObject.FindGameObjectWithTag("Player") != null ? "あり ✓" : "なし ✗") + "\n";
+            info += "  • カメラ: " + (GameObject.FindGameObjectWithTag("MainCamera") != null ? "あり ✓" : "なし ✗") + "\n";
+
+            EditorUtility.DisplayDialog("プロジェクト情報", info, "OK");
         }
 
 
@@ -38,7 +86,7 @@ namespace EscapeGame.Editor
             GameObject camObj = new GameObject("Main Camera");
             camObj.tag = "MainCamera";
             camObj.transform.position = new Vector3(0, 0, -10f);
-            var cam = camObj.AddComponent<Camera>();
+            var cam = camObj.AddComponent<UnityEngine.Camera>();
             cam.backgroundColor = Color.white; // Pure White Background
             cam.clearFlags = CameraClearFlags.SolidColor;
             camObj.AddComponent<AudioListener>();
@@ -197,268 +245,473 @@ namespace EscapeGame.Editor
 
         private static void SetupMainGameScene()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             string scenePath = "Assets/Scenes/MainGame.unity";
 
-            // Camera (Orthographic for 2D)
-            GameObject camObj = new GameObject("Main Camera");
-            camObj.tag = "MainCamera"; // Ensure Tag is set
-            camObj.transform.position = new Vector3(0, 0, -10f); 
-            var cam = camObj.AddComponent<Camera>();
-            cam.orthographic = true;
-            cam.orthographicSize = 3f; // Zoom In (was 5f)
-            cam.backgroundColor = new Color(0.2f, 0.2f, 0.2f); 
-            cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 1000f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            camObj.AddComponent<AudioListener>();
-
-            // EventSystem
-            GameObject eventSystem = new GameObject("EventSystem");
-            eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
-            eventSystem.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
-
-            // UIManager
-            GameObject uiMgrObj = new GameObject("UIManager");
-            var uiMgr = uiMgrObj.AddComponent<UIManager>();
-
-            // Canvas
-            GameObject canvasObj = new GameObject("MainCanvas");
-            var canvas = canvasObj.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObj.AddComponent<CanvasScaler>();
-            canvasObj.AddComponent<GraphicRaycaster>();
-            
-            // --- UI Panels Setup ---
-            // 1. Hint Panel
-            GameObject hintPanelObj = new GameObject("HintPanel");
-            hintPanelObj.transform.SetParent(canvasObj.transform, false);
-            var hintImg = hintPanelObj.AddComponent<Image>();
-            hintImg.color = new Color(0, 0, 0, 0.7f);
-            var hintRect = hintPanelObj.GetComponent<RectTransform>();
-            hintRect.anchorMin = new Vector2(0.1f, 0.7f);
-            hintRect.anchorMax = new Vector2(0.9f, 0.95f);
-            hintRect.offsetMin = Vector2.zero;
-            hintRect.offsetMax = Vector2.zero;
-            
-            GameObject hintTextObj = new GameObject("HintText");
-            hintTextObj.transform.SetParent(hintPanelObj.transform, false);
-            var hintText = hintTextObj.AddComponent<Text>();
-            hintText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hintText.fontSize = 24;
-            hintText.color = Color.white;
-            hintText.alignment = TextAnchor.MiddleCenter;
-            hintTextObj.GetComponent<RectTransform>().anchorMin = Vector2.zero;
-            hintTextObj.GetComponent<RectTransform>().anchorMax = Vector2.one;
-
-            // 2. Message Panel
-            GameObject msgPanelObj = new GameObject("MessagePanel");
-            msgPanelObj.transform.SetParent(canvasObj.transform, false);
-            var msgImg = msgPanelObj.AddComponent<Image>();
-            msgImg.color = new Color(0, 0, 0, 0.5f);
-            var msgRect = msgPanelObj.GetComponent<RectTransform>();
-            msgRect.anchorMin = new Vector2(0.2f, 0.4f);
-            msgRect.anchorMax = new Vector2(0.8f, 0.6f);
-            msgRect.offsetMin = Vector2.zero;
-            msgRect.offsetMax = Vector2.zero;
-            msgPanelObj.SetActive(false); // Hidden by default
-
-            GameObject msgTextObj = new GameObject("MessageText");
-            msgTextObj.transform.SetParent(msgPanelObj.transform, false);
-            var msgText = msgTextObj.AddComponent<Text>();
-            msgText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            msgText.fontSize = 32;
-            msgText.color = Color.yellow;
-            msgText.alignment = TextAnchor.MiddleCenter;
-            msgTextObj.GetComponent<RectTransform>().anchorMin = Vector2.zero;
-            msgTextObj.GetComponent<RectTransform>().anchorMax = Vector2.one;
-            
-            // Managers
-            GameObject itemSysObj = new GameObject("ItemSystem");
-            itemSysObj.AddComponent<ItemSystem>();
-
-            GameObject roomMgrObj = new GameObject("RoomManager");
-            var roomMgr = roomMgrObj.AddComponent<RoomManager>();
-            
-            GameObject puzzleLoaderObj = new GameObject("PuzzleLoader");
-            puzzleLoaderObj.AddComponent<PuzzleLoader>();
-
-            GameObject dialogueSysObj = new GameObject("DialogueSystem");
-            dialogueSysObj.AddComponent<DialogueSystem>();
-
-            GameObject hintSysObj = new GameObject("HintSystem");
-            var hintSys = hintSysObj.AddComponent<HintSystem>();
-            
-            // Assign Hint System Refs
-            var hintSo = new SerializedObject(hintSys);
-            hintSo.Update();
-            hintSo.FindProperty("hintPanel").objectReferenceValue = hintPanelObj;
-            hintSo.FindProperty("hintText").objectReferenceValue = hintText;
-            hintSo.ApplyModifiedProperties();
-
-            // UIManager Refs
-            var uiSo = new SerializedObject(uiMgr);
-            uiSo.Update();
-            uiSo.FindProperty("hintPanel").objectReferenceValue = hintPanelObj;
-            uiSo.FindProperty("hintContentText").objectReferenceValue = hintText; // Mapping to content for now
-            uiSo.FindProperty("messagePanel").objectReferenceValue = msgPanelObj;
-            uiSo.FindProperty("messageText").objectReferenceValue = msgText;
-            uiSo.ApplyModifiedProperties();
-
-            // --- Time Freeze / Physics Engine ---
-            GameObject timeEngineObj = new GameObject("TimeFreezeEngine");
-            timeEngineObj.AddComponent<Systems.TimeFreezeEngine>();
-
-            // --- Story Manager (Stage 1) ---
-            GameObject storyMgrObj = new GameObject("StoryManager_Stage1");
-            var storyScript = storyMgrObj.AddComponent<Story.Stage1_ClassroomZero>();
-            // Note: References (HintSystem, etc.) would ideally be found via Instance or GetComponent, 
-            // but we can try to wire them up if possible, or let Start() handle Singletons.
-            
-            // --- Default Content (The Entrance Room) ---
-            GameObject entranceObj = new GameObject("Room_Entrance");
-            var entranceRoom = entranceObj.AddComponent<Room>();
-            
-            // Reflection to set private fields for Room
-            var roomSo = new SerializedObject(entranceRoom);
-            roomSo.Update();
-            roomSo.FindProperty("roomId").stringValue = "entrance";
-            roomSo.FindProperty("displayName").stringValue = "第零教室"; // Updated Name
-            roomSo.ApplyModifiedProperties();
-
-            // Background for Entrance (Wood Floor)
-            GameObject bgObj = new GameObject("Background");
-            bgObj.transform.SetParent(entranceObj.transform, false);
-            var sr = bgObj.AddComponent<SpriteRenderer>();
-            sr.sprite = CreateFloorSprite(256, 256);
-            if (sr.sprite != null) Debug.Log("Floor Sprite Assigned");
-            else Debug.LogError("Floor Sprite Failed to Load");
-
-            sr.sortingOrder = -10; // Background layer
-            bgObj.transform.localScale = new Vector3(5, 5, 1); 
-
-            // --- Decoration: Walls ---
-            Sprite wallSprite = CreateWallSprite();
-            // Up
-            GameObject wallUp = new GameObject("Wall_Up");
-            wallUp.transform.SetParent(entranceObj.transform, false);
-            wallUp.transform.localPosition = new Vector3(0, 6.5f, 0);
-            wallUp.transform.localScale = new Vector3(14, 1, 1);
-            var wsr1 = wallUp.AddComponent<SpriteRenderer>();
-            wsr1.sprite = wallSprite;
-            wsr1.sortingOrder = -5;
-            wallUp.AddComponent<BoxCollider2D>();
-            
-            // Down
-            GameObject wallDown = new GameObject("Wall_Down");
-            wallDown.transform.SetParent(entranceObj.transform, false);
-            wallDown.transform.localPosition = new Vector3(0, -6.5f, 0);
-            wallDown.transform.localScale = new Vector3(14, 1, 1);
-            var wsr2 = wallDown.AddComponent<SpriteRenderer>();
-            wsr2.sprite = wallSprite;
-            wsr2.sortingOrder = -5;
-            wallDown.AddComponent<BoxCollider2D>();
-
-            // Left
-            GameObject wallLeft = new GameObject("Wall_Left");
-            wallLeft.transform.SetParent(entranceObj.transform, false);
-            wallLeft.transform.localPosition = new Vector3(-6.5f, 0, 0);
-            wallLeft.transform.localScale = new Vector3(1, 14, 1);
-            var wsr3 = wallLeft.AddComponent<SpriteRenderer>();
-            wsr3.sprite = wallSprite;
-            wsr3.sortingOrder = -5;
-            wallLeft.AddComponent<BoxCollider2D>();
-
-            // Right
-            GameObject wallRight = new GameObject("Wall_Right");
-            wallRight.transform.SetParent(entranceObj.transform, false);
-            wallRight.transform.localPosition = new Vector3(6.5f, 0, 0);
-            wallRight.transform.localScale = new Vector3(1, 14, 1);
-            var wsr4 = wallRight.AddComponent<SpriteRenderer>();
-            wsr4.sprite = wallSprite;
-            wsr4.sortingOrder = -5;
-            wallRight.AddComponent<BoxCollider2D>();
-
-            // --- Decoration: Blackboard ---
-            GameObject bbObj = new GameObject("Blackboard");
-            bbObj.transform.SetParent(entranceObj.transform, false);
-            bbObj.transform.localPosition = new Vector3(0, 5f, 0);
-            var bbSr = bbObj.AddComponent<SpriteRenderer>();
-            bbSr.sprite = CreateBlackboardSprite();
-            bbSr.sortingOrder = -4;
-
-            // --- Decoration: Desks ---
-            Vector3[] deskPositions = new Vector3[] {
-                new Vector3(-3, 2, 0), new Vector3(0, 2, 0), new Vector3(3, 2, 0),
-                new Vector3(-3, -1, 0), new Vector3(0, -1, 0), new Vector3(3, -1, 0)
-            };
-            
-            Sprite deskSprite = CreateDeskSprite();
-
-            foreach(var pos in deskPositions)
+            // Get Main Camera from default scene
+            GameObject camObj = GameObject.FindGameObjectWithTag("MainCamera");
+            if (camObj == null)
             {
-                GameObject deskObj = new GameObject("Desk");
-                deskObj.transform.SetParent(entranceObj.transform, false);
-                deskObj.transform.localPosition = pos;
-                deskObj.transform.localScale = new Vector3(2f, 2f, 1f); // Scale UP Desks
-                var deskSr = deskObj.AddComponent<SpriteRenderer>();
-                deskSr.sprite = deskSprite;
-                deskSr.sortingOrder = 0; 
-                deskObj.AddComponent<BoxCollider2D>(); 
+                camObj = new GameObject("Main Camera");
+                camObj.tag = "MainCamera";
+                camObj.AddComponent<UnityEngine.Camera>();
+                camObj.AddComponent<AudioListener>();
             }
 
-            // --- Player Setup ---
-            GameObject playerObj = new GameObject("Player");
-            var playerSr = playerObj.AddComponent<SpriteRenderer>();
-            playerSr.sprite = CreatePlayerSprite();
-            playerSr.sortingOrder = 10; 
-            playerObj.transform.localScale = new Vector3(1.5f, 1.5f, 1f); // Scale UP Player 
-            
-            var rb = playerObj.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0;
-            rb.freezeRotation = true; 
-            
-            var col = playerObj.AddComponent<CircleCollider2D>();
-            col.radius = 0.16f;
-            
-            playerObj.AddComponent<Animator>(); 
-            var playerCtrl = playerObj.AddComponent<PlayerController>();
-            
-            // Camera Follow
-            var camFollow = camObj.AddComponent<CameraFollow>();
-            camFollow.SetTarget(playerObj.transform);
+            camObj.transform.position = new Vector3(0, 1.5f, -5f);
+            camObj.transform.rotation = Quaternion.Euler(10f, 0, 0);
+            var cam = camObj.GetComponent<UnityEngine.Camera>();
+            cam.fieldOfView = 60f;
+            cam.backgroundColor = new Color(0.1f, 0.1f, 0.15f);
+            cam.clearFlags = CameraClearFlags.Skybox;
 
-            // --- NPC Setup (Mizohata) ---
-            GameObject mizohataObj = new GameObject("NPC_Mizohata");
-            mizohataObj.transform.SetParent(entranceObj.transform, false);
-            mizohataObj.transform.localPosition = new Vector3(2f, 0f, 0f); // Near Player
-            
-            // Visuals (Simple Color for now)
-            var mizohataSr = mizohataObj.AddComponent<SpriteRenderer>();
-            mizohataSr.sprite = CreatePlayerSprite(); // Re-use player sprite for now but distinctive color
-            mizohataSr.color = new Color(0.8f, 0.9f, 1f); // Light Blue
-            mizohataSr.sortingOrder = 9;
-            
-            mizohataObj.AddComponent<BoxCollider2D>(); // For Click Interaction
-            var mizohataScript = mizohataObj.AddComponent<NPC.Teachers.MizohataTeacher>();
-            
-            // Reflection to set NPC ID/Name
-            var npcSo = new SerializedObject(mizohataScript);
+            // Post Processing / Fog
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.05f, 0.05f, 0.1f);
+            RenderSettings.fogDensity = 0.01f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.2f, 0.2f, 0.25f);
+
+            // Managers
+            GameObject eventSystem = GameObject.Find("EventSystem");
+            if (eventSystem == null)
+            {
+                eventSystem = new GameObject("EventSystem");
+                eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
+                eventSystem.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            }
+
+            GameObject uiMgrObj = new GameObject("UIManager");
+            uiMgrObj.AddComponent<UIManager>();
+
+            // Camera Manager (on main camera)
+            var camMgr = camObj.AddComponent<CameraManager>();
+
+            // --- Create a single classroom with purchased assets ---
+            // Path to purchased asset (cross-project reference)
+            string purchasedAssetPath = "Assets/../../脱出ゲーム/Assets/PurchasedAssets/JP_School classroom_V2/Prefabs/classroom01_8x10x3.5m.prefab";
+
+            // Create classroom using purchased asset if available
+            GameObject classroomPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(purchasedAssetPath);
+            GameObject classroomRoom = null;
+
+            if (classroomPrefab != null)
+            {
+                classroomRoom = PrefabUtility.InstantiatePrefab(classroomPrefab) as GameObject;
+                classroomRoom.name = "Classroom_Purchased";
+                classroomRoom.transform.position = new Vector3(0, 0, 5f);
+                Debug.Log("Loaded purchased classroom asset");
+            }
+            else
+            {
+                // Fallback: Create simple classroom with primitives
+                classroomRoom = new GameObject("Classroom_Simple");
+                classroomRoom.transform.position = new Vector3(0, 0, 5f);
+
+                // Floor
+                GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                floor.name = "Floor";
+                floor.transform.SetParent(classroomRoom.transform, false);
+                floor.transform.localPosition = new Vector3(0, -0.05f, 0);
+                floor.transform.localScale = new Vector3(10f, 0.1f, 10f);
+                floor.GetComponent<Renderer>().sharedMaterial.color = new Color(0.8f, 0.7f, 0.6f);
+
+                // Walls
+                Create3DWall(classroomRoom.transform, new Vector3(0, 2f, 5f), new Vector3(10, 4, 0.2f)); // Back
+                Create3DWall(classroomRoom.transform, new Vector3(-5f, 2f, 0), new Vector3(0.2f, 4, 10)); // Left
+                Create3DWall(classroomRoom.transform, new Vector3(5f, 2f, 0), new Vector3(0.2f, 4, 10)); // Right
+
+                // Simple desks
+                string deskPath = "Assets/../../脱出ゲーム/Assets/PurchasedAssets/JP_School classroom_V2/Prefabs/desk01_1.prefab";
+                GameObject deskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(deskPath);
+
+                for (int i = 0; i < 6; i++)
+                {
+                    GameObject desk;
+                    if (deskPrefab != null)
+                    {
+                        desk = PrefabUtility.InstantiatePrefab(deskPrefab) as GameObject;
+                    }
+                    else
+                    {
+                        desk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        desk.transform.localScale = new Vector3(0.8f, 0.6f, 0.6f);
+                        desk.GetComponent<Renderer>().sharedMaterial.color = new Color(0.6f, 0.4f, 0.2f);
+                    }
+
+                    desk.name = $"Desk_{i+1}";
+                    desk.transform.SetParent(classroomRoom.transform, false);
+                    desk.transform.localPosition = new Vector3((i % 3 - 1) * 2.5f, 0, (i / 3 - 0.5f) * 2f);
+                }
+
+                Debug.Log("Using fallback simple classroom (purchased assets not found at cross-project path)");
+            }
+
+            // Lighting Setup
+            GameObject dirLightObj = GameObject.Find("Directional Light");
+            if (dirLightObj == null)
+            {
+                dirLightObj = new GameObject("Directional Light");
+                dirLightObj.AddComponent<Light>();
+            }
+
+            var dl = dirLightObj.GetComponent<Light>();
+            dl.type = LightType.Directional;
+            dl.intensity = 0.8f;
+            dl.color = new Color(1f, 0.95f, 0.9f);
+            dirLightObj.transform.rotation = Quaternion.Euler(50, -30, 0);
+
+            // Classroom point light
+            GameObject roomLight = new GameObject("ClassroomLight");
+            roomLight.transform.SetParent(classroomRoom.transform, false);
+            roomLight.transform.localPosition = new Vector3(0, 3f, 0);
+            var rl = roomLight.AddComponent<Light>();
+            rl.type = LightType.Point;
+            rl.range = 15f;
+            rl.intensity = 1.2f;
+            rl.color = new Color(1f, 0.9f, 0.7f);
+
+            // --- Player Setup (3D) ---
+            GameObject playerObj = new GameObject("Player");
+            playerObj.tag = "Player";
+            playerObj.transform.position = new Vector3(0, 1f, 0);
+
+            // Visual: Capsule
+            GameObject visualObj = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visualObj.name = "PlayerVisual";
+            visualObj.transform.SetParent(playerObj.transform, false);
+            visualObj.transform.localPosition = new Vector3(0, 0.9f, 0);
+            visualObj.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
+            visualObj.GetComponent<Renderer>().sharedMaterial.color = new Color(0.2f, 0.4f, 1f);
+            UnityEngine.Object.DestroyImmediate(visualObj.GetComponent<CapsuleCollider>());
+
+            // Character Controller
+            var cc = playerObj.AddComponent<CharacterController>();
+            cc.height = 1.8f;
+            cc.radius = 0.3f;
+            cc.center = new Vector3(0, 0.9f, 0);
+
+            // Player Controller
+            var playerCtrl = playerObj.AddComponent<PlayerController3D>();
+            var playerSo = new SerializedObject(playerCtrl);
+            playerSo.Update();
+            playerSo.FindProperty("walkSpeed").floatValue = 3.5f;
+            playerSo.FindProperty("runSpeed").floatValue = 6f;
+            playerSo.FindProperty("jumpHeight").floatValue = 1.2f;
+            playerSo.FindProperty("cameraTransform").objectReferenceValue = camObj.transform;
+            playerSo.ApplyModifiedProperties();
+
+            // Setup Camera Manager to follow player
+            var camMgrSo = new SerializedObject(camMgr);
+            camMgrSo.Update();
+            camMgrSo.FindProperty("target").objectReferenceValue = playerObj.transform;
+            camMgrSo.FindProperty("smoothSpeed").floatValue = 0.15f;
+            camMgrSo.ApplyModifiedProperties();
+
+            // --- NPC Setup (Mizohata Teacher) ---
+            GameObject npcObj = new GameObject("NPC_Mizohata");
+            npcObj.transform.SetParent(classroomRoom.transform, false);
+            npcObj.transform.localPosition = new Vector3(2f, 0, 0);
+
+            GameObject npcVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            npcVisual.name = "NPCVisual";
+            npcVisual.transform.SetParent(npcObj.transform, false);
+            npcVisual.transform.localPosition = new Vector3(0, 1f, 0);
+            npcVisual.transform.localScale = new Vector3(0.6f, 1f, 0.6f);
+            npcVisual.GetComponent<Renderer>().sharedMaterial.color = new Color(0.8f, 0.9f, 1f);
+
+            npcObj.AddComponent<SphereCollider>().radius = 1f;
+            var npcScript = npcObj.AddComponent<NPC.Teachers.MizohataTeacher>();
+
+            var npcSo = new SerializedObject(npcScript);
             npcSo.Update();
             npcSo.FindProperty("npcId").stringValue = "mizohata";
             npcSo.FindProperty("displayName").stringValue = "溝畑先生";
             npcSo.ApplyModifiedProperties();
 
-            // Assign to RoomManager
-            var roomMgrSo = new SerializedObject(roomMgr);
-            roomMgrSo.Update();
-            SerializedProperty roomsProp = roomMgrSo.FindProperty("rooms");
-            roomsProp.arraySize = 1;
-            roomsProp.GetArrayElementAtIndex(0).objectReferenceValue = entranceRoom;
-            roomMgrSo.FindProperty("startingRoomId").stringValue = "entrance";
-            roomMgrSo.ApplyModifiedProperties();
-            
+            // --- Ground Plane (for reference) ---
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.position = new Vector3(0, 0, 0);
+            ground.transform.localScale = new Vector3(5f, 1f, 5f);
+            ground.GetComponent<Renderer>().sharedMaterial.color = new Color(0.3f, 0.3f, 0.35f);
+
+            // Save scene
             EditorSceneManager.SaveScene(scene, scenePath);
+            Debug.Log($"MainGame scene created at: {scenePath}");
+        }
+
+        /// <summary>
+        /// 改良版のメインゲームシーン作成
+        /// 廊下 + 教室 + ドア + 購入アセット使用
+        /// </summary>
+        private static void SetupMainGameSceneImproved()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            string scenePath = "Assets/Scenes/MainGame.unity";
+
+            if (!Directory.Exists("Assets/Scenes"))
+                AssetDatabase.CreateFolder("Assets", "Scenes");
+
+            // === CAMERA ===
+            GameObject camObj = GameObject.FindGameObjectWithTag("MainCamera");
+            if (camObj == null)
+            {
+                camObj = new GameObject("Main Camera");
+                camObj.tag = "MainCamera";
+                camObj.AddComponent<UnityEngine.Camera>();
+                camObj.AddComponent<AudioListener>();
+            }
+
+            camObj.transform.position = new Vector3(0, 2f, -6f);
+            camObj.transform.rotation = Quaternion.Euler(15f, 0, 0);
+            var cam = camObj.GetComponent<UnityEngine.Camera>();
+            cam.fieldOfView = 70f;
+            cam.backgroundColor = new Color(0.1f, 0.1f, 0.15f);
+            cam.clearFlags = CameraClearFlags.Skybox;
+
+            var camMgr = camObj.AddComponent<CameraManager>();
+
+            // === LIGHTING & FOG ===
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.05f, 0.05f, 0.1f);
+            RenderSettings.fogDensity = 0.008f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.25f, 0.25f, 0.3f);
+
+            GameObject dirLight = GameObject.Find("Directional Light");
+            if (dirLight == null)
+            {
+                dirLight = new GameObject("Directional Light");
+                dirLight.AddComponent<Light>();
+            }
+            var dl = dirLight.GetComponent<Light>();
+            dl.type = LightType.Directional;
+            dl.intensity = 0.7f;
+            dl.color = new Color(1f, 0.95f, 0.85f);
+            dirLight.transform.rotation = Quaternion.Euler(50, -30, 0);
+
+            // === MANAGERS ===
+            GameObject eventSystem = GameObject.Find("EventSystem");
+            if (eventSystem == null)
+            {
+                eventSystem = new GameObject("EventSystem");
+                eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
+                eventSystem.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            }
+
+            GameObject uiMgr = new GameObject("UIManager");
+            uiMgr.AddComponent<UIManager>();
+
+            // === HALLWAY AREA (廊下) ===
+            GameObject hallway = new GameObject("=== HALLWAY ===");
+            hallway.transform.position = Vector3.zero;
+
+            // Hallway Floor
+            GameObject hallFloor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            hallFloor.name = "HallwayFloor";
+            hallFloor.transform.SetParent(hallway.transform, false);
+            hallFloor.transform.localPosition = new Vector3(0, -0.1f, 0);
+            hallFloor.transform.localScale = new Vector3(30f, 0.2f, 6f); // 長い廊下
+            hallFloor.GetComponent<Renderer>().sharedMaterial.color = new Color(0.3f, 0.3f, 0.35f);
+
+            // Hallway Walls
+            CreateWall(hallway.transform, "HallWall_Left", new Vector3(-3f, 2f, 0), new Vector3(0.2f, 4f, 30f), new Color(0.5f, 0.5f, 0.55f));
+            CreateWall(hallway.transform, "HallWall_Right", new Vector3(3f, 2f, 0), new Vector3(0.2f, 4f, 30f), new Color(0.5f, 0.5f, 0.55f));
+
+            // Hallway Ceiling
+            GameObject hallCeiling = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            hallCeiling.name = "HallwayCeiling";
+            hallCeiling.transform.SetParent(hallway.transform, false);
+            hallCeiling.transform.localPosition = new Vector3(0, 4f, 0);
+            hallCeiling.transform.localScale = new Vector3(6f, 0.2f, 30f);
+            hallCeiling.GetComponent<Renderer>().sharedMaterial.color = new Color(0.6f, 0.6f, 0.65f);
+
+            // Hallway Light
+            GameObject hallLight = new GameObject("HallwayLight");
+            hallLight.transform.SetParent(hallway.transform, false);
+            hallLight.transform.localPosition = new Vector3(0, 3.5f, 0);
+            var hl = hallLight.AddComponent<Light>();
+            hl.type = LightType.Point;
+            hl.range = 20f;
+            hl.intensity = 1.5f;
+            hl.color = new Color(0.9f, 0.85f, 0.7f);
+
+            // === CLASSROOM AREA (教室) ===
+            GameObject classroom = new GameObject("=== CLASSROOM ===");
+            classroom.transform.position = new Vector3(15f, 0, 0); // 廊下の右側
+
+            // Try to load purchased classroom asset
+            string classroomAssetPath = "Assets/PurchasedAssets/JP_School classroom_V2/Prefabs/classroom01_8x10x3.5m.prefab";
+            GameObject classroomPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(classroomAssetPath);
+
+            if (classroomPrefab != null)
+            {
+                GameObject classroomModel = PrefabUtility.InstantiatePrefab(classroomPrefab) as GameObject;
+                classroomModel.name = "ClassroomModel";
+                classroomModel.transform.SetParent(classroom.transform, false);
+                classroomModel.transform.localPosition = Vector3.zero;
+                classroomModel.transform.localScale = Vector3.one * 1.5f; // 少し大きく
+                Debug.Log("✓ Loaded purchased classroom asset");
+            }
+            else
+            {
+                // Fallback: Simple classroom
+                CreateSimpleClassroom(classroom.transform);
+                Debug.Log("Using fallback classroom (purchased asset not found)");
+            }
+
+            // Classroom Light
+            GameObject classLight = new GameObject("ClassroomLight");
+            classLight.transform.SetParent(classroom.transform, false);
+            classLight.transform.localPosition = new Vector3(0, 3.5f, 0);
+            var cl = classLight.AddComponent<Light>();
+            cl.type = LightType.Point;
+            cl.range = 18f;
+            cl.intensity = 1.8f;
+            cl.color = new Color(1f, 0.9f, 0.75f);
+
+            // === DOOR (connecting hallway and classroom) ===
+            string doorAssetPath = "Assets/PurchasedAssets/JP_School classroom_V2/Prefabs/door01_A.prefab";
+            GameObject doorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(doorAssetPath);
+            GameObject door;
+
+            if (doorPrefab != null)
+            {
+                door = PrefabUtility.InstantiatePrefab(doorPrefab) as GameObject;
+                door.name = "Door_ClassroomEntrance";
+                door.transform.position = new Vector3(3f, 0, 0);
+                door.transform.rotation = Quaternion.Euler(0, 90, 0);
+            }
+            else
+            {
+                // Fallback door
+                door = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                door.name = "Door_ClassroomEntrance";
+                door.transform.position = new Vector3(3f, 1f, 0);
+                door.transform.localScale = new Vector3(0.2f, 2.5f, 1.5f);
+                door.GetComponent<Renderer>().sharedMaterial.color = new Color(0.4f, 0.25f, 0.1f);
+            }
+
+            // === PLAYER ===
+            GameObject player = new GameObject("Player");
+            player.tag = "Player";
+            player.transform.position = new Vector3(-5f, 1.2f, 0); // Start in hallway
+
+            // Player Visual - larger capsule
+            GameObject playerVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            playerVisual.name = "PlayerVisual";
+            playerVisual.transform.SetParent(player.transform, false);
+            playerVisual.transform.localPosition = new Vector3(0, 1f, 0);
+            playerVisual.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f); // より大きく
+            playerVisual.GetComponent<Renderer>().sharedMaterial.color = new Color(0.2f, 0.5f, 1f);
+            UnityEngine.Object.DestroyImmediate(playerVisual.GetComponent<CapsuleCollider>());
+
+            // Character Controller
+            var cc = player.AddComponent<CharacterController>();
+            cc.height = 2.4f;
+            cc.radius = 0.4f;
+            cc.center = new Vector3(0, 1f, 0);
+
+            // Player Controller
+            var playerCtrl = player.AddComponent<PlayerController3D>();
+            var playerSo = new SerializedObject(playerCtrl);
+            playerSo.Update();
+            playerSo.FindProperty("walkSpeed").floatValue = 4f;
+            playerSo.FindProperty("runSpeed").floatValue = 7f;
+            playerSo.FindProperty("jumpHeight").floatValue = 1.5f;
+            playerSo.FindProperty("cameraTransform").objectReferenceValue = camObj.transform;
+            playerSo.ApplyModifiedProperties();
+
+            // Camera follows player
+            var camMgrSo = new SerializedObject(camMgr);
+            camMgrSo.Update();
+            camMgrSo.FindProperty("target").objectReferenceValue = player.transform;
+            camMgrSo.FindProperty("smoothSpeed").floatValue = 0.15f;
+            camMgrSo.ApplyModifiedProperties();
+
+            // === NPC (in classroom) ===
+            GameObject npc = new GameObject("NPC_Mizohata");
+            npc.transform.SetParent(classroom.transform, false);
+            npc.transform.localPosition = new Vector3(2f, 0, 2f);
+
+            GameObject npcVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            npcVisual.name = "NPCVisual";
+            npcVisual.transform.SetParent(npc.transform, false);
+            npcVisual.transform.localPosition = new Vector3(0, 1.2f, 0);
+            npcVisual.transform.localScale = new Vector3(0.7f, 1.1f, 0.7f);
+            npcVisual.GetComponent<Renderer>().sharedMaterial.color = new Color(0.8f, 0.9f, 1f);
+
+            npc.AddComponent<SphereCollider>().radius = 1.2f;
+            var npcScript = npc.AddComponent<NPC.Teachers.MizohataTeacher>();
+            var npcSo = new SerializedObject(npcScript);
+            npcSo.Update();
+            npcSo.FindProperty("npcId").stringValue = "mizohata";
+            npcSo.FindProperty("displayName").stringValue = "溝畑先生";
+            npcSo.ApplyModifiedProperties();
+
+            // === SAVE ===
+            EditorSceneManager.SaveScene(scene, scenePath);
+            SetupMainLink();
+            Debug.Log("✅ Game scene created successfully!");
+        }
+
+        private static void CreateSimpleClassroom(Transform parent)
+        {
+            // Floor
+            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.name = "ClassroomFloor";
+            floor.transform.SetParent(parent, false);
+            floor.transform.localPosition = new Vector3(0, -0.1f, 0);
+            floor.transform.localScale = new Vector3(12f, 0.2f, 12f);
+            floor.GetComponent<Renderer>().sharedMaterial.color = new Color(0.7f, 0.6f, 0.5f);
+
+            // Walls
+            CreateWall(parent, "Wall_Back", new Vector3(0, 2f, 6f), new Vector3(12f, 4f, 0.2f), new Color(0.6f, 0.6f, 0.65f));
+            CreateWall(parent, "Wall_Left", new Vector3(-6f, 2f, 0), new Vector3(0.2f, 4f, 12f), new Color(0.6f, 0.6f, 0.65f));
+            CreateWall(parent, "Wall_Right", new Vector3(6f, 2f, 0), new Vector3(0.2f, 4f, 12f), new Color(0.6f, 0.6f, 0.65f));
+
+            // Simple desks
+            string deskPath = "Assets/PurchasedAssets/JP_School classroom_V2/Prefabs/desk01_1.prefab";
+            GameObject deskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(deskPath);
+
+            for (int i = 0; i < 6; i++)
+            {
+                GameObject desk;
+                if (deskPrefab != null)
+                {
+                    desk = PrefabUtility.InstantiatePrefab(deskPrefab) as GameObject;
+                }
+                else
+                {
+                    desk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    desk.transform.localScale = new Vector3(1.2f, 0.8f, 0.8f);
+                    desk.GetComponent<Renderer>().sharedMaterial.color = new Color(0.6f, 0.4f, 0.2f);
+                }
+
+                desk.name = $"Desk_{i + 1}";
+                desk.transform.SetParent(parent, false);
+                desk.transform.localPosition = new Vector3((i % 3 - 1) * 3f, 0, (i / 3 - 0.5f) * 2.5f);
+            }
+        }
+
+        private static void CreateWall(Transform parent, string name, Vector3 pos, Vector3 scale, Color color)
+        {
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = name;
+            wall.transform.SetParent(parent, false);
+            wall.transform.localPosition = pos;
+            wall.transform.localScale = scale;
+            wall.GetComponent<Renderer>().sharedMaterial.color = color;
+        }
+
+        private static void Create3DWall(Transform parent, Vector3 localPos, Vector3 scale)
+        {
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.SetParent(parent, false);
+            wall.transform.localPosition = localPos;
+            wall.transform.localScale = scale;
+            wall.GetComponent<Renderer>().sharedMaterial.color = new Color(0.4f, 0.4f, 0.45f);
         }
 
         private static void SetupMainLink()
@@ -469,173 +722,6 @@ namespace EscapeGame.Editor
                 new EditorBuildSettingsScene("Assets/Scenes/MainGame.unity", true)
             };
             EditorBuildSettings.scenes = newSettings;
-        }
-
-        // --- Procedural Asset Generation Helpers ---
-
-        private static Sprite CreateSpriteFromTexture(Texture2D texture, string name)
-        {
-            string folderPath = "Assets/Sprites";
-            string path = $"{folderPath}/{name}.png";
-            
-            if (!System.IO.Directory.Exists(folderPath))
-            {
-                System.IO.Directory.CreateDirectory(folderPath); 
-            }
-
-            // Write the file
-            byte[] bytes = texture.EncodeToPNG();
-            System.IO.File.WriteAllBytes(path, bytes);
-            
-            // Force refresh to ensure Unity sees the file
-            AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
-            
-            // Set importer settings
-            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
-            {
-                // Try importing explicitly if importer is null
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-                importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            }
-
-            if (importer != null)
-            {
-                importer.textureType = TextureImporterType.Sprite;
-                importer.spritePixelsPerUnit = 100;
-                importer.filterMode = FilterMode.Point;
-                importer.SaveAndReimport();
-            }
-            else
-            {
-                Debug.LogError($"Failed to get TextureImporter for {path}");
-            }
-            
-            // Load the sprite
-            Sprite loadedSprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (loadedSprite == null)
-            {
-                Debug.LogError($"FAILED to load sprite at {path}. Trying to load as Texture2D and creating Sprite manually as fallback.");
-                
-                // Fallback: Load texture and create sprite in memory (won't persist well but shows something)
-                Texture2D loadedTex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-                if (loadedTex != null)
-                {
-                    Debug.Log($"Loaded Texture2D for {name}, creating runtime sprite.");
-                    return Sprite.Create(loadedTex, new Rect(0, 0, loadedTex.width, loadedTex.height), new Vector2(0.5f, 0.5f), 100);
-                }
-            }
-            else
-            {
-                 Debug.Log($"Successfully loaded sprite: {name}");
-            }
-
-            return loadedSprite;
-        }
-
-        private static Sprite CreateFloorSprite(int w, int h)
-        {
-            Texture2D tex = new Texture2D(w, h);
-            Color woodLight = new Color(0.85f, 0.7f, 0.5f);
-            Color woodDark = new Color(0.75f, 0.6f, 0.4f);
-            
-            for (int y = 0; y < h; y++)
-            {
-                bool isVertical = ((y / 32) % 2 == 0); // Horizontal strips
-                if ((y / 128) % 2 != 0) isVertical = !isVertical;
-
-                for (int x = 0; x < w; x++)
-                {
-                    float line = isVertical ? x % 16 : y % 16;
-                    tex.SetPixel(x, y, line == 0 ? woodDark : woodLight);
-                }
-            }
-            tex.Apply();
-            return CreateSpriteFromTexture(tex, "Floor_Wood");
-        }
-        
-        private static Sprite CreateWallSprite()
-        {
-            int w = 32, h = 32;
-            Texture2D tex = new Texture2D(w, h);
-            Color wallColor = new Color(0.9f, 0.85f, 0.8f); // Cream
-            Color border = new Color(0.5f, 0.4f, 0.3f);
-            
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    if (x < 2 || x > w-3 || y < 2 || y > h-3) tex.SetPixel(x, y, border);
-                    else tex.SetPixel(x, y, wallColor);
-                }
-            }
-            tex.Apply();
-            return CreateSpriteFromTexture(tex, "Wall_Cream");
-        }
-
-        private static Sprite CreateBlackboardSprite()
-        {
-            int w = 256, h = 96;
-            Texture2D tex = new Texture2D(w, h);
-            Color darkGreen = new Color(0.1f, 0.3f, 0.1f);
-            Color frame = new Color(0.6f, 0.4f, 0.2f);
-            
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    if (x < 6 || x > w-7 || y < 6 || y > h-7) tex.SetPixel(x, y, frame);
-                    else tex.SetPixel(x, y, darkGreen);
-                }
-            }
-            tex.Apply();
-            return CreateSpriteFromTexture(tex, "Blackboard");
-        }
-
-        private static Sprite CreatePlayerSprite()
-        {
-            int w = 32, h = 32;
-            Texture2D tex = new Texture2D(w, h);
-            Color transparent = new Color(0, 0, 0, 0);
-            Color uniformBlue = new Color(0.1f, 0.2f, 0.5f);
-            Color skin = new Color(1f, 0.8f, 0.6f);
-            
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float dx = x - w/2f;
-                    float dy = y - h/2f;
-                    float dist = Mathf.Sqrt(dx*dx + dy*dy);
-                    
-                    if (dist > 14) tex.SetPixel(x, y, transparent);
-                    else if (dist < 6) tex.SetPixel(x, y, skin); // Head
-                    else tex.SetPixel(x, y, uniformBlue); // Body
-                }
-            }
-            tex.Apply();
-            return CreateSpriteFromTexture(tex, "Player_Student");
-        }
-
-        private static Sprite CreateDeskSprite()
-        {
-            int w = 32, h = 24;
-            Texture2D tex = new Texture2D(w, h);
-            Color brown = new Color(0.6f, 0.4f, 0.2f);
-            Color white = Color.white;
-            
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    // Desk body
-                    if (x < 2 || x > w-3 || y < 2 || y > h-3) tex.SetPixel(x, y, new Color(0.4f, 0.2f, 0f)); // Border
-                    else if (x > 5 && x < 15 && y > 5 && y < 20) tex.SetPixel(x, y, white); // Paper
-                    else tex.SetPixel(x, y, brown);
-                }
-            }
-            tex.Apply();
-            return CreateSpriteFromTexture(tex, "School_Desk");
         }
     }
 }

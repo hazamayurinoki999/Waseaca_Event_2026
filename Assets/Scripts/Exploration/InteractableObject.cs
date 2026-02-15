@@ -11,7 +11,7 @@ namespace EscapeGame.Exploration
     {
         [Header("基本情報")]
         [SerializeField] protected string objectId;
-        [SerializeField] protected string displayName;
+        [SerializeField] public string displayName;
         [SerializeField] protected string description;
         [SerializeField] protected Sprite objectSprite;
 
