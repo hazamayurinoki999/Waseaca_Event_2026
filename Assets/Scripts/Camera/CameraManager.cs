@@ -88,5 +88,23 @@ namespace EscapeGame.Camera
         // RoomPortalから呼ばれる簡易メソッド
         public void SwitchToClassroom() => SetPerspective(CameraPerspective.Room);
         public void SwitchToHallway() => SetPerspective(CameraPerspective.Hallway);
+
+        /// <summary>
+        /// 旧API / CameraZoneSwitch用
+        /// 指定されたCinemachineカメラを優先し、モードをHallway(Cinemachine有効)にする
+        /// </summary>
+        public void SetActive(CinemachineCamera cam)
+        {
+            SetPerspective(CameraPerspective.Hallway);
+            if (cam != null)
+            {
+                cam.Priority.Value = 20;
+                // デフォルトの廊下カメラが別にあるなら優先度を下げる
+                if (hallwayCam != null && hallwayCam != cam)
+                {
+                    hallwayCam.Priority.Value = 10;
+                }
+            }
+        }
     }
 }
