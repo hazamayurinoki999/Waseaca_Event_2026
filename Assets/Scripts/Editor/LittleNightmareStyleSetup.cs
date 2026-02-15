@@ -336,6 +336,7 @@ namespace EscapeGame.Editor
             var p = new GameObject("Player");
             p.tag = "Player";
             p.transform.position = pos;
+            Debug.Log($"[Setup] Player root created at {pos}");
 
             var cc = p.AddComponent<CharacterController>();
             cc.stepOffset = 0.6f; cc.slopeLimit = 55f;
@@ -350,10 +351,15 @@ namespace EscapeGame.Editor
 
             // GLB モデル or ちびキャラ
             GameObject model = TryLoadGLBCharacter();
-            if (model == null) model = BuildChibiCharacter(p.transform);
-            else {
+            if (model != null) {
+                // モデルが見つかった場合
                 model.transform.SetParent(p.transform, false);
                 model.transform.localPosition = Vector3.zero;
+                Debug.Log("[Setup] GLB Character loaded successfully.");
+            } else {
+                // フォールバック: ちびキャラ
+                Debug.Log("[Setup] GLB Character NOT found or failed. Building Chibi Character.");
+                BuildChibiCharacter(p.transform);
             }
 
             p.AddComponent<SimpleWalkAnimation>();
@@ -362,16 +368,23 @@ namespace EscapeGame.Editor
 
         private static GameObject TryLoadGLBCharacter()
         {
-            // Assets/Models/Teachers 以下の .glb / .fbx を探す
-            // ユーザー指定: Hazama.glb
-            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { "Assets/Models" });
+            // Assets/Models 以下の Hazama を探す
+            string[] guids = AssetDatabase.FindAssets("Hazama t:Model", new[] { "Assets/Models" });
+            if (guids.Length == 0) {
+                Debug.LogWarning("[Setup] 'Hazama' model not found in Assets/Models.");
+                return null;
+            }
+
             foreach (var g in guids) {
                 string path = AssetDatabase.GUIDToAssetPath(g);
-                if (path.Contains("Hazama") || path.Contains("hazama")) {
-                    var aset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                    if (aset != null) {
-                        Debug.Log($"✅ Found Character Model: {path}");
-                        return PrefabUtility.InstantiatePrefab(aset) as GameObject;
+                Debug.Log($"[Setup] Found model candidate: {path}");
+                var aset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (aset != null) {
+                    var instance = PrefabUtility.InstantiatePrefab(aset) as GameObject;
+                    if (instance != null) {
+                         // スケール調整が必要な場合があるためログ出力
+                         Debug.Log($"[Setup] Instantiated {instance.name}. Scale: {instance.transform.localScale}");
+                         return instance;
                     }
                 }
             }
