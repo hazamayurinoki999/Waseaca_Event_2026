@@ -12,20 +12,7 @@ using System.Collections.Generic;
 
 namespace EscapeGame.Editor
 {
-// ... (中略) ...
 
-        private static void SetupCamera(GameObject player)
-        {
-            var cam = UnityEngine.Camera.main;
-            if (cam == null) return;
-            
-            cam.backgroundColor = new Color(0.01f, 0.02f, 0.01f);
-            var cm = cam.GetComponent<EscapeGame.Camera.CameraManager>(); // 明示的指定
-            if (cm == null) cm = cam.gameObject.AddComponent<EscapeGame.Camera.CameraManager>(); // 明示的指定
-            
-            cm.SetTarget(player.transform);
-        }
-// ... (以下略) ...
     /// <summary>
     /// リトルナイトメア風のシーンセットアップ (v3.32)
     /// 
