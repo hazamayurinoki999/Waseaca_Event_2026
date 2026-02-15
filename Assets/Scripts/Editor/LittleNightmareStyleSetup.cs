@@ -42,34 +42,6 @@ namespace EscapeGame.Editor
             }
         }
 
-        private static void CreateScene()
-        {
-            EnsureDoorPrefabHasCollider();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            SetupCoreSystems();
-            SetupAtmosphere(); 
-            
-            var player = CreatePlayer(new Vector3(-45f, 1.0f, -3f));
-            SetupCamera(player);
-
-            var roomEntrances = new Dictionary<string, Transform>();
-            var hallwayDoors  = new Dictionary<string, GameObject>();
-
-            // 1F〜3F 廊下生成
-            for (int f = 1; f <= 3; f++) {
-                var fObj = new GameObject($"{f}F_Hallway");
-                fObj.transform.position = new Vector3(0, (f - 1) * FLOOR_H, 0);
-                BuildHallway(fObj.transform, f, hallwayDoors);
-            }
-
-            // 部屋生成
-            for (int f = 1; f <= 3; f++) {
-                for (int r = 1; r <= 3; r++) {
-                    string id = $"{f}-{r}";
-                    var roomObj = new GameObject($"Room_{id}");
-                    // 部屋の配置を少し離す（カメラの干渉を防ぐため）
-                    var roomPos = new Vector3(f * 200f + r * 100f, 1000f, 0); 
-                    roomEntrances[id] = BuildPuzzleRoom(roomObj.transform, roomPos, id, 
                         hallwayDoors.ContainsKey(id) ? hallwayDoors[id] : null, player);
                 }
             }
@@ -469,14 +441,248 @@ namespace EscapeGame.Editor
             Debug.Log("[Setup] Cinemachine Camera created and assigned.");
         }
 
-        // ユーティリティ
-        private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
-        private static GameObject Box(string n, Transform p, Vector3 pos, Vector3 s, Color c) {
-            var o = GameObject.CreatePrimitive(PrimitiveType.Cube); o.name = n;
-            o.transform.SetParent(p, false); o.transform.localPosition = pos; o.transform.localScale = s;
-            o.GetComponent<Renderer>().material = new Material(Shader.Find("Standard")) { color = c };
-            return o;
         }
+
+        // ================================================================
+        // 廊下生成 (v3.32)
+        // ================================================================
+        private static void CreateHallway(GameObject root, string name, int offsetY, float startZ, float endZ)
+        {
+            var h = new GameObject(name);
+            h.transform.SetParent(root.transform, false);
+            
+            // 床
+            float depth = endZ - startZ;
+            float zCenter = startZ + depth / 2;
+            var floor = Box("Floor", h.transform, V(0, offsetY, zCenter), V(100f, FLOOR_THICK, depth), Color.gray);
+            floor.AddComponent<BoxCollider>();
+
+            // 天井
+            var ceil = Box("Ceiling", h.transform, V(0, offsetY + CEIL_H, zCenter), V(100f, 0.5f, depth), Color.gray);
+            
+            // 奥の壁
+            var backWall = Box("BackWall", h.transform, V(0, offsetY + CEIL_H/2, zCenter + depth/2), V(100f, CEIL_H, 0.5f), new Color(0.3f, 0.3f, 0.3f));
+            
+            Debug.Log($"[Gener] Hallway '{name}' created. Y={offsetY}");
+        }
+
+        // ================================================================
+        // 教室生成 (v3.32: 36m x 36m)
+        // ================================================================
+        private static void CreateRoom(GameObject root, string name, Vector3 pos)
+        {
+            var r = new GameObject(name);
+            r.transform.SetParent(root.transform, false);
+            r.transform.position = pos;
+
+            float roomW = 36f, roomD = 36f, roomH = 6f;
+
+            // 床 (厚み5m)
+            var floor = Box("Floor", r.transform, V(0, -2.5f, 0), V(roomW, 5f, roomD), new Color(0.6f, 0.5f, 0.4f));
+            floor.AddComponent<BoxCollider>();
+
+            // 壁 (4面) + 天井
+            CreateRoomWalls(r.transform, roomW, roomD, roomH);
+
+            // 黒板 (Z=10.5)
+            var bb = Box("Blackboard", r.transform, V(0, 2f, 10.5f), V(6f, 2f, 0.2f), Color.green);
+            
+            // 机と椅子 (6x5)
+            SpawnDesks(r.transform);
+
+            // 出入り口ドア (手前左)
+            var doorPos = V(-10f, 0, -roomD/2); // Z=-18
+            var door = CreateDoor(r.transform, doorPos, name.Replace("Room_", ""));
+            
+            // RoomCameraController用ゾーン (部屋全体)
+            var zone = new GameObject("CameraZone");
+            zone.transform.SetParent(r.transform, false);
+            var col = zone.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.size = V(roomW - 2f, roomH - 1f, roomD - 2f);
+            col.center = V(0, roomH/2, 0);
+            
+            // RoomPortalの設定
+            // ホールウェイ側のドアとリンクさせる必要があるが、今回は簡易的に
+            // 廊下からこの部屋へ飛ぶためのドアは、廊下生成時に作るか、手動配置が必要
+            
+            Debug.Log($"[Gener] Room '{name}' created at {pos}. Size: {roomW}x{roomD}");
+        }
+
+        private static void CreateRoomWalls(Transform p, float w, float d, float h)
+        {
+            // 天井
+            BoxV("Ceiling", p, V(0, h, 0), V(w, 0.5f, d), Color.white);
+            // 奥
+            var b = Box("Wall_Back", p, V(0, h/2, d/2), V(w, h, 0.5f), Color.white); b.AddComponent<BoxCollider>();
+            // 手前 (ドア除く)
+            // 簡易的に全面壁にしておく（ドアはInternal）
+            var f = Box("Wall_Front", p, V(0, h/2, -d/2), V(w, h, 0.5f), Color.white); f.AddComponent<BoxCollider>();
+            // 左
+            var l = Box("Wall_Left", p, V(-w/2, h/2, 0), V(0.5f, h, d), Color.white); l.AddComponent<BoxCollider>();
+            // 右
+            var r = Box("Wall_Right", p, V(w/2, h/2, 0), V(0.5f, h, d), Color.white); r.AddComponent<BoxCollider>();
+        }
+
+        private static void SpawnDesks(Transform p)
+        {
+            // 6x5 grid
+            for (int x = 0; x < 6; x++) {
+                for (int z = 0; z < 5; z++) {
+                    float dx = (x - 2.5f) * 3f;
+                    float dz = (z - 2f) * 2.5f;
+                    BoxV("Desk", p, V(dx, 0.8f, dz), V(1.2f, 0.1f, 0.6f), new Color(0.7f, 0.6f, 0.4f)); // Desk top
+                }
+            }
+        }
+
+        // ================================================================
+        // 階段 (Wedge Ramp)
+        // ================================================================
+        private static void BuildMeshRampStairwell(GameObject root, string name, float xOffset)
+        {
+            var s = new GameObject(name);
+            s.transform.SetParent(root.transform, false);
+            s.transform.position = V(xOffset, 0, 0);
+
+            // Ramp1: 1F(Y=0) ->踊り場(Y=4)
+            // Z=0 -> Z=10
+            float rampW = 3f; float rampRun = 10f; float rampRise = 4f; float stepC = 20;
+            CreateWedgeRamp("Ramp1", s.transform, V(0, 0, 0), rampW, rampRun, rampRise, 0.5f, true, stepC);
+
+            // Landing: 1F-2F (Y=4)
+            var land = Box("Landing_1-2", s.transform, V(0 + rampW, 4f - 0.25f, 10f), V(6f, 0.5f, 3f), Color.gray);
+            land.AddComponent<BoxCollider>();
+
+            // Ramp2: 踊り場(Y=4) -> 2F(Y=8)
+            // 折り返し: Z=10 -> Z=0
+            // ★重要修正: 前回のバグ修正済みロジック
+            CreateWedgeRamp("Ramp2", s.transform, V(6f, 4f, 10f), rampW, rampRun, rampRise, 0.5f, false, stepC);
+
+            Debug.Log($"[Gener] Stairwell '{name}' created.");
+        }
+
+        private static void CreateWedgeRamp(string n, Transform p, Vector3 startPos, float w, float run, float h, float t, bool ascendPosZ, float stepCount)
+        {
+            var go = new GameObject(n);
+            go.transform.SetParent(p, false);
+            go.transform.localPosition = startPos; // Start point
+
+            var mf = go.AddComponent<MeshFilter>();
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.material = new Material(Shader.Find("Standard")); 
+            var mc = go.AddComponent<MeshCollider>(); // 重要: MeshCollider
+
+            // くさび形メッシュ生成
+            Mesh mesh = new Mesh();
+            
+            // 頂点計算
+            Vector3[] v;
+            int[] tris;
+
+            // シンプルなくさび形 (Bottom-Left基準)
+            // ascendPosZ = true : Z+方向に登る (0,0) -> (0, run, h)
+            // ascendPosZ = false: Z-方向に登る (0,0) -> (0, -run, h)
+            
+            float zEnd = ascendPosZ ? run : -run;
+
+            // 6頂点 (側面三角x2 + 上面四角 + 底面四角 + 背面 + 前面) -> 簡略化して8頂点BOXを変形
+            // 0:L-B-Low, 1:R-B-Low, 2:L-F-High, 3:R-F-High ...
+            
+            // 今回はスロープ(斜面)を作る
+            v = new Vector3[6];
+            // 底面
+            v[0] = V(0, 0, 0);
+            v[1] = V(w, 0, 0);
+            v[2] = V(0, 0, zEnd); // run側 (地べた？いや、くさび形なので)
+            v[3] = V(w, 0, zEnd);
+            
+            // 天面 (Slope)
+            // Start側(Height=0) -> End側(Height=h)
+            // Index 4,5 = End側の上点
+            v[4] = V(0, h, zEnd);
+            v[5] = V(w, h, zEnd);
+
+            // Tris
+            // Bottom: 0-2-1, 1-2-3 (if zEnd>0) ... winding注意
+            // Top (Slope): 0-1-4, 1-5-4
+            // Sides...
+            
+            // 面倒なのでプロシージャルBoxを変形するアプローチ
+            // しかしMeshColliderのため、正確なメッシュが必要。
+            // 簡易実装:
+            // 3角柱を作る
+             v = new Vector3[] {
+                V(0,0,0), V(w,0,0), V(0,h,zEnd), // 0,1,2 (Front/Top/Back triangle plane?) No.
+                // 頂点定義やり直し
+                // 0:Left-Bottom-Start, 1:Right-Bottom-Start
+                // 2:Left-Bottom-End,   3:Right-Bottom-End
+                // 4:Left-Top-End,      5:Right-Top-End
+                // (Start側はTop=Bottom=0)
+             };
+             
+             // 修正: 厚みを持たせる
+             // Start側: Y=0, End側: Y=h
+             // BaseY = -t
+             
+             float r = zEnd;
+             v = new Vector3[] {
+                 // Start Face (Height 0.. but need thickness)
+                 V(0,-t,0), V(w,-t,0), V(0,0,0), V(w,0,0),
+                 // End Face (Height h)
+                 V(0,-t,r), V(w,-t,r), V(0,h,r), V(w,h,r)
+             };
+             
+             // Boxの頂点順 (0-3: Start, 4-7: End)
+             // Trisは標準Boxと同じ
+             tris = new int[] {
+                 0, 2, 1, 1, 2, 3, // Start Face
+                 4, 5, 6, 5, 7, 6, // End Face
+                 0, 1, 4, 1, 5, 4, // Bottom
+                 2, 6, 3, 3, 6, 7, // Top (Slope!) -> 2(0,0,0)-6(0,h,r)-3(w,0,0) ...
+                 0, 4, 2, 2, 4, 6, // Left
+                 1, 3, 5, 3, 7, 5  // Right
+             };
+             
+             // Reverse winding if ascendPosZ is false? 
+             // Box生成ロジックは座標依存なので、zEndがマイナスだとInside-outになるかも。
+             // Mesh生成後にRecalculateNormals()する。
+             
+            mesh.vertices = v;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            
+            mf.sharedMesh = mesh;
+            mc.sharedMesh = mesh;
+            
+            // 装飾ステップ (Visual Only, No Collider)
+            if (stepCount > 0) {
+                float stepD = Mathf.Abs(run) / stepCount;
+                float stepH = h / stepCount;
+                for(int i=0; i<stepCount; i++) {
+                    float z = ascendPosZ ? i*stepD : -i*stepD;
+                    float y = i*stepH;
+                    var step = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    step.transform.SetParent(go.transform, false);
+                    step.transform.localPosition = V(w/2, y + stepH/2, z + (ascendPosZ?stepD/2:-stepD/2));
+                    step.transform.localScale = V(w, stepH, stepD);
+                    Object.DestroyImmediate(step.GetComponent<Collider>());
+                    step.GetComponent<Renderer>().material.color = new Color(0.4f, 0.4f, 0.4f);
+                }
+            }
+        }
+        
+        private static void CreateGoal(GameObject root, Vector3 pos)
+        {
+            var g = Box("Goal_SchoolGate", root.transform, pos, V(1, 4, 4), Color.red);
+            var col = g.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            g.AddComponent<EndingSceneController>(); // Assuming script exists or placeholder
+            Debug.Log("[Gener] Goal created.");
+        }
+
+        // ユーティリティ
         private static void BoxV(string n, Transform p, Vector3 pos, Vector3 s, Color c) {
             var o = Box(n,p,pos,s,c); Object.DestroyImmediate(o.GetComponent<BoxCollider>());
         }
