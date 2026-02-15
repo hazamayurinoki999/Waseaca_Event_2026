@@ -437,7 +437,36 @@ namespace EscapeGame.Editor
             var cm = cam.GetComponent<EscapeGame.Camera.CameraManager>();
             if (cm == null) cm = cam.gameObject.AddComponent<EscapeGame.Camera.CameraManager>();
             
+            // 既存のCinemachineCameraがあれば削除（重複防止）
+            var existing = Object.FindFirstObjectByType<Unity.Cinemachine.CinemachineCamera>();
+            if (existing != null) Object.DestroyImmediate(existing.gameObject);
+
+            // Hallway Camera (Cinemachine)
+            var vcamObj = new GameObject("CM vcam1");
+            var vcam = vcamObj.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            
+            // Followターゲット設定
+            vcam.Follow = player.transform;
+
+            // レンズ設定
+            vcam.Lens.FieldOfView = 60f;
+            vcam.Lens.NearClipPlane = 0.1f;
+            vcam.Lens.FarClipPlane = 1000f;
+
+            // Position Composer (Offset)
+            var component = vcam.GetComponent<Unity.Cinemachine.CinemachinePositionComposer>();
+            if (component == null) component = vcam.AddComponent<Unity.Cinemachine.CinemachinePositionComposer>();
+            
+            // オフセット設定 (Little Nightmares風: 横から少し見下ろし)
+            component.TargetOffset = new Vector3(0, 3.5f, 0); 
+            component.CameraDistance = 9f; // 距離
+            // ※Cinemachine 3.xではCameraDistanceとTargetOffset等で制御
+
+            // CameraManagerに登録
+            cm.hallwayCam = vcam;
             cm.SetTarget(player.transform);
+            
+            Debug.Log("[Setup] Cinemachine Camera created and assigned.");
         }
 
         // ユーティリティ
