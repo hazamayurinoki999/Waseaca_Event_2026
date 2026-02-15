@@ -455,7 +455,7 @@ namespace EscapeGame.Editor
 
             // Position Composer (Offset)
             var component = vcam.GetComponent<Unity.Cinemachine.CinemachinePositionComposer>();
-            if (component == null) component = vcam.AddComponent<Unity.Cinemachine.CinemachinePositionComposer>();
+            if (component == null) component = vcam.gameObject.AddComponent<Unity.Cinemachine.CinemachinePositionComposer>();
             
             // オフセット設定 (Little Nightmares風: 横から少し見下ろし)
             component.TargetOffset = new Vector3(0, 3.5f, 0); 
